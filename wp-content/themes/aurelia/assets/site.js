@@ -93,6 +93,24 @@
 		doc.querySelectorAll('section[id]').forEach(function (s) { io.observe(s); });
 	}
 
+	/* Portfolio filter tabs: show only the projects of the chosen platform. */
+	doc.querySelectorAll('.au-filter').forEach(function (bar) {
+		var cards = doc.querySelectorAll('.au-project');
+		bar.addEventListener('click', function (e) {
+			var btn = e.target.closest('button[data-filter]');
+			if (!btn) return;
+			bar.querySelectorAll('button').forEach(function (b) { b.classList.toggle('is-active', b === btn); b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+			var f = btn.dataset.filter;
+			cards.forEach(function (c) {
+				var show = f === 'all' || c.classList.contains('au-g-' + f);
+				c.classList.toggle('is-hidden', !show);
+				c.classList.remove('is-shown');
+				if (show) c.classList.remove('elementor-invisible'); // cards whose entrance animation has not run yet
+				if (show && !reduce) { void c.offsetWidth; c.classList.add('is-shown'); }
+			});
+		});
+	});
+
 	/* Hero side screenshots move down as the page scrolls: 0 → 600px over the first 700px (as on the reference). */
 	var shots = doc.querySelectorAll('.au-shot img');
 	if (shots.length && !reduce) {

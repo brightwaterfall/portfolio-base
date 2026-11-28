@@ -77,7 +77,6 @@ $head = function ( string $sub, string $title, string $lead = '', int $after = 2
 	);
 };
 /** Preview card (demo or inner page): screenshot with shadow and lift on hover, title below, optional NEW badge. */
-$preview = fn( string $img, string $title, bool $new = false ) => au_imgbox( au_media( $img ), $title, '', 'au-demo' . ( $new ? ' au-new' : '' ), '#', 'center' );
 
 // Hero
 $hero = au_con(
@@ -127,20 +126,39 @@ $features = $band( 'highlights', 'au-dark', [
 	], '', 24, 1, 1 ), 'fadeInUp', 300, 300 ),
 ] );
 
-// Demo preview (20 homepages)
-$demos = [
-	'Homepage Main', 'Sidebar Demo', 'Safari Resort', 'Homepage Modern', 'Homepage Simple', 'Glamping Hotel', 'Home Room Slider 1', 'Home Room Slider 2',
-	'Lake Side 2', 'Lake Side', 'Homepage City Apartment', 'Homepage Mountain Hotel', 'Ski Resort', 'Minimal', 'Holiday Demo', 'Elegant Demo',
-	'Homepage Bold', 'Homepage Bold 2', 'Homepage Modern 2', 'Homepage Beach Resort',
-];
-$new   = [ 'Sidebar Demo', 'Safari Resort', 'Homepage Simple', 'Lake Side' ];
-$cards = [];
-foreach ( $demos as $i => $name ) {
-	$cards[] = $preview( 'demo-' . ( $i + 1 ), $name, in_array( $name, $new, true ) );
+// Portfolio: the projects in projects.json, with filter tabs by platform (screenshots by capture.mjs + make-portfolio.php).
+$projects = json_decode( file_get_contents( __DIR__ . '/projects.json' ), true );
+$groups   = [];
+$pcards   = [];
+foreach ( $projects as $p ) {
+	$slug = preg_replace( '/^www\./', '', parse_url( $p['url'], PHP_URL_HOST ) ) . preg_replace( '/[^a-z0-9]+/i', '-', rtrim( parse_url( $p['url'], PHP_URL_PATH ) ?? '', '/' ) );
+	if ( ! file_exists( __DIR__ . "/images/portfolio-$slug.jpg" ) ) {
+		echo "  (no card image for $slug yet: skipped)\n";
+		continue;
+	}
+	$g            = $p['group'];
+	$key          = strtolower( preg_replace( '/[^a-z0-9]+/i', '', $g ) );
+	$groups[ $g ] = ( $groups[ $g ] ?? 0 ) + 1;
+	$pcards[]     = au_w( 'image-box', [
+		'image'            => au_media( "portfolio-$slug", $p['title'] ),
+		'thumbnail_size'   => 'large',
+		'title_text'       => $p['title'],
+		'description_text' => 'Next.js' === $g ? 'Next.js / Custom' : ( 'WordPress' === $g ? 'WordPress / WooCommerce' : $g ),
+		'title_size'       => 'h5',
+		'position'         => 'top',
+		'text_align'       => 'center',
+		'image_size'       => [ 'unit' => '%', 'size' => 100, 'sizes' => [] ],
+		'link'             => [ 'url' => $p['url'], 'is_external' => 'on', 'nofollow' => '', 'custom_attributes' => '' ],
+	], 'au-demo au-project au-g-' . $key . ( empty( $p['new'] ) ? '' : ' au-new' ) );
+}
+$tabs = '<button type="button" class="is-active" data-filter="all">All <span>' . count( $pcards ) . '</span></button>';
+foreach ( $groups as $g => $n ) {
+	$tabs .= '<button type="button" data-filter="' . esc_attr( strtolower( preg_replace( '/[^a-z0-9]+/i', '', $g ) ) ) . '">' . esc_html( $g ) . ' <span>' . $n . '</span></button>';
 }
 $demo_section = $band( 'demos', '', [
-	$head( 'All demos are included', 'Demo Preview' ),
-	au_stagger( au_grid( 4, $cards, '', 24, 2, 1, [ 'grid_gaps' => au_gap( 30, 24 ) ] ), 'fadeIn', 150 ),
+	$head( 'Selected Work', 'Portfolio' ),
+	au_anim( au_w( 'html', [ 'html' => '<div class="au-filter" role="group" aria-label="Filter projects">' . $tabs . '</div>' ], 'au-filter-w' ), 'fadeInUp', 300 ),
+	au_stagger( au_grid( 4, $pcards, 'au-portfolio', 24, 2, 1, [ 'grid_gaps' => au_gap( 30, 24 ) ] ), 'fadeIn', 150 ),
 ] );
 
 // Reviews
@@ -216,17 +234,6 @@ $booking_section = $band( 'features', '', [
 	] ), 'fadeInUp' ),
 ], [ 'padding' => au_box( 0, 48 ), 'padding_tablet' => au_box( 0, 32 ), 'padding_mobile' => au_box( 0, 12 ) ] );
 
-// Inner pages
-$inner  = [ 'Rooms', 'Room Single', 'Special Offers', 'About', 'Facilities', 'Gallery', 'Gallery Carousel', 'News', 'News Single', 'Contact' ];
-$icards = [];
-foreach ( $inner as $i => $name ) {
-	$icards[] = $preview( 'inner-' . ( $i + 1 ), $name );
-}
-$inner_section = $band( 'inner-pages', '', [
-	$head( 'All pages are included', 'Inner Pages Preview' ),
-	au_stagger( au_grid( 4, $icards, '', 24, 2, 1, [ 'grid_gaps' => au_gap( 30, 24 ) ] ), 'fadeIn', 150 ),
-] );
-
 // Final call to action (full screen, like the hero)
 $cta = au_con(
 	[
@@ -252,7 +259,7 @@ $cta = au_con(
 	false
 );
 
-$data = [ $hero, $features, $demo_section, $review_section, $booking_section, $inner_section, $cta ];
+$data = [ $hero, $features, $demo_section, $review_section, $booking_section, $cta ];
 $home = au_save_page( 'home', 'Home', $data );
 echo "page: home ($home)\n";
 
@@ -265,7 +272,7 @@ $menu_id   = $menu ? $menu->term_id : wp_create_nav_menu( $menu_name );
 foreach ( wp_get_nav_menu_items( $menu_id ) ?: [] as $item ) {
 	wp_delete_post( $item->ID, true );
 }
-foreach ( [ 'Intro' => '#intro', 'Demos' => '#demos', 'Features' => '#highlights' ] as $title => $url ) {
+foreach ( [ 'Intro' => '#intro', 'Portfolio' => '#demos', 'Features' => '#highlights' ] as $title => $url ) {
 	wp_update_nav_menu_item( $menu_id, 0, [ 'menu-item-title' => $title, 'menu-item-url' => $url, 'menu-item-status' => 'publish', 'menu-item-type' => 'custom' ] );
 }
 $locations           = get_theme_mod( 'nav_menu_locations', [] );

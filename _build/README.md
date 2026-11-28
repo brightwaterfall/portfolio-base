@@ -45,3 +45,20 @@ It re-imports an image only when its file has changed.
 - Links: the demo cards point at `#`, and the buttons at `#demos`. Set the real URLs in Elementor and in Appearance > Customize > Promo bar.
 - Reviews are sample content.
 - Settings > Reading: the site is hidden from search engines.
+
+## Portfolio (the "Portfolio" section, formerly the demo grid)
+
+The projects are listed in `projects.json` (`title`, `url`, `group` = filter tab, optional `"new": true` for the NEW badge,
+optional `"shot"` = another address to screenshot, e.g. a local copy). To add or change projects:
+
+```
+node "E:\xampp\portfolio base\_build\capture.mjs"                 # screenshots new projects (desktop + phone) into shots/
+node "E:\xampp\portfolio base\_build\capture.mjs" --force --wait=12000 <slug>   # retake slow ones
+C:\xampp\php\php.exe "E:\xampp\portfolio base\_build\make-portfolio.php"        # cards: images/portfolio-<slug>.jpg
+C:\xampp\php\php.exe "E:\xampp\portfolio base\_build\build.php"                 # rebuild the page
+```
+
+- Cookie banners and pop-ups are hidden with CSS; nothing is clicked. Sites that show a bot check, an age gate or a blank page
+  get no usable shot: put your own screenshots in `shots/<slug>-desktop.png` (1440 wide, ~1700 tall) and `shots/<slug>-mobile.png`
+  (390 x 1200) and run `make-portfolio.php` again. A project with no card image is left out of the page.
+- When the phone shot is empty (some Shopify stores show a verification page), the card uses the desktop view only.
