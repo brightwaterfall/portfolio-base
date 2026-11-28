@@ -1,7 +1,10 @@
 # Aurelia: hotel-theme landing page (WordPress + Elementor)
 
 A landing page modelled on the Almaris theme landing page (themewant.com), built as a local WordPress site with Elementor.
-It copies the structure, palette, fonts and effects. Brand, text and images are our own.
+It follows that page section by section, with sizes, colours, fonts, spacing and effects measured on it in the browser
+(offer bar, transparent-then-fixed header, hero with screenshot collages and gold fade, 3 features, 20 demo previews,
+8 reviews, booking-features carousel, 10 inner pages, full-screen call to action; no pricing section and no footer, as on
+the reference). Brand name, wording and images are our own.
 
 - Site: http://localhost/portfolio-base/
 - Admin: http://localhost/portfolio-base/wp-admin/ (login saved in `E:\xampp\portfolio-base-admin-login.txt`)
@@ -32,10 +35,13 @@ It re-imports an image only when its file has changed.
 ## Images
 
 - Photos: hotel and resort photos from Unsplash (free licence), cached in `images/src/`.
-- "Demo Preview", "Inner Pages Preview" and the two hero screenshots are **mock-ups drawn by `make-images.php`** from those photos, as stand-ins for real screenshots of your demos. Replace them in Elementor (or in `images/` before rebuilding) once you have real ones.
+- Everything else is **drawn by `make-images.php`** from those photos, as stand-ins for real screenshots: the hero collages
+  (`hero-shot-left/right.png`), the 20 demo previews and 10 inner-page previews (4:3), the 3 feature images (booking form,
+  page builder, templates) and the 6 booking-feature cards. Replace them in Elementor (or in `images/` before rebuilding) once you have real ones.
+- The booking carousel captions are the image titles (Media Library > title).
 
 ## Before using it for real
 
-- Links: the demo cards and the "Purchase Now" buttons point at `#` or `#pricing`. Set the real URLs in Elementor.
-- Reviews and prices are sample content.
+- Links: the demo cards point at `#`, and the buttons at `#demos`. Set the real URLs in Elementor and in Appearance > Customize > Promo bar.
+- Reviews are sample content.
 - Settings > Reading: the site is hidden from search engines.

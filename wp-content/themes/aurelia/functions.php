@@ -33,11 +33,12 @@ add_action( 'customize_register', function ( $wp ) {
 	$wp->add_section( 'au_promo', [ 'title' => 'Promo bar', 'priority' => 30 ] );
 	$fields = [
 		'au_promo_show'   => [ 'Show the promo bar', 'checkbox', 1 ],
-		'au_promo_title'  => [ 'Title', 'text', 'Winter Sale' ],
-		'au_promo_text'   => [ 'Text (HTML allowed: <b>)', 'text', 'Up to <b>20% OFF</b> on every theme &amp; bundle, lifetime updates included' ],
-		'au_promo_coupon' => [ 'Coupon code', 'text', 'WINTER20' ],
+		'au_promo_title'  => [ 'Badge', 'text', 'Black Friday' ],
+		'au_promo_text'   => [ 'Text (HTML allowed: <strong>)', 'text', 'Up to <strong>20% OFF</strong> on every theme &amp; bundle <span class="au-sep">·</span> <span class="au-tail">lifetime updates included</span>' ],
+		'au_promo_coupon' => [ 'Coupon code', 'text', 'BLACK20' ],
 		'au_promo_end'    => [ 'Sale ends (YYYY-MM-DD HH:MM, site time)', 'text', '' ],
-		'au_promo_url'    => [ 'Button link', 'url', '#pricing' ],
+		'au_promo_url'    => [ '"Grab the deal" link', 'url', '#demos' ],
+		'au_buy_url'      => [ '"Purchase Now" link (header)', 'url', '#demos' ],
 	];
 	foreach ( $fields as $id => [ $label, $type, $default ] ) {
 		$wp->add_setting( $id, [ 'default' => $default, 'sanitize_callback' => 'checkbox' === $type ? 'absint' : ( 'url' === $type ? 'esc_url_raw' : 'wp_kses_post' ) ] );

@@ -3,6 +3,8 @@
  * Builds the landing page: Elementor site settings, the Home page (all sections), the header menu and the front page.
  * Safe to run again: the Home page is overwritten with the content below.
  *   C:\xampp\php\php.exe "E:\xampp\portfolio base\_build\build.php"
+ * Layout and sizes follow the reference landing page (measured in the browser): full-width sections with 48px
+ * side gutters, 140px vertical padding, 24px gaps, 4-column preview grids, 64/52px Marcellus titles.
  */
 require __DIR__ . '/bootstrap.php';
 require AU_SITE . '/wp-load.php';
@@ -26,218 +28,244 @@ $kit    = is_array( $kit ) ? $kit : [];
 $color  = fn( $id, $title, $hex ) => [ '_id' => $id, 'title' => $title, 'color' => $hex ];
 $font   = fn( $id, $title, $family, $weight ) => [ '_id' => $id, 'title' => $title, 'typography_typography' => 'custom', 'typography_font_family' => $family, 'typography_font_weight' => $weight ];
 $kit['system_colors']     = [ $color( 'primary', 'Primary', '#181818' ), $color( 'secondary', 'Secondary', '#232323' ), $color( 'text', 'Text', '#606060' ), $color( 'accent', 'Accent', '#AB8965' ) ];
-$kit['custom_colors']     = [ $color( 'augold', 'Gold', '#AB8965' ), $color( 'audark1', 'Dark 1', '#181818' ), $color( 'audark2', 'Dark 2', '#232323' ), $color( 'aualt', 'Sand', '#F4F1EC' ), $color( 'auwhite', 'White', '#FFFFFF' ) ];
-$kit['system_typography'] = [ $font( 'primary', 'Primary', 'Marcellus', '400' ), $font( 'secondary', 'Secondary', 'Marcellus', '400' ), $font( 'text', 'Text', 'Jost', '400' ), $font( 'accent', 'Accent', 'Jost', '500' ) ];
+$kit['custom_colors']     = [ $color( 'augold', 'Gold', '#AB8965' ), $color( 'audark1', 'Dark', '#181818' ), $color( 'aubar', 'Offer yellow', '#F5B73D' ), $color( 'auwhite', 'White', '#FFFFFF' ) ];
+$kit['system_typography'] = [ $font( 'primary', 'Primary', 'Marcellus', '300' ), $font( 'secondary', 'Secondary', 'Marcellus', '300' ), $font( 'text', 'Text', 'Jost', '400' ), $font( 'accent', 'Accent', 'Jost', '500' ) ];
 $kit['container_width']       = au_px( 1320 );
 $kit['container_padding']     = au_box( 0 );
-$kit['space_between_widgets'] = au_gap( 16 );
+$kit['space_between_widgets'] = au_gap( 0 );
 $kit['site_name']             = 'Aurelia';
 update_post_meta( $kit_id, '_elementor_page_settings', $kit );
 echo "site settings: kit $kit_id\n";
 
 /* 3. Content. */
-au_begin( 'home' );
-$buy = '#pricing';
+au_begin( 'home-v2' );
+$buy = '#demos';
+
+/** A full-width band with the reference's 48px side gutters (container-fluid px-lg-5). */
+$band = function ( string $id, string $class, array $children, array $s = [] ) {
+	return au_con(
+		$s + [
+			'content_width'  => 'full',
+			'flex_direction' => 'column',
+			'flex_gap'       => au_gap( 0 ),
+			'padding'        => au_box( 140, 48 ),
+			'padding_tablet' => au_box( 100, 32 ),
+			'padding_mobile' => au_box( 80, 16 ),
+			'css_classes'    => $class,
+			'_element_id'    => $id,
+			'html_tag'       => 'section',
+		],
+		$children,
+		false
+	);
+};
+/** Subtitle + title (+ lead), centred, as at the top of every section. */
+$head = function ( string $sub, string $title, string $lead = '', int $after = 24 ) {
+	return au_stagger(
+		au_stack(
+			[
+				au_w( 'heading', [ 'title' => $sub, 'header_size' => 'div', 'align' => 'center', '_margin' => au_box( 0, 0, 16, 0 ) ], 'au-subtitle' ),
+				au_h( $title, 'h2', '', [ 'align' => 'center', '_margin' => au_box( 0, 0, $lead ? 8 : $after, 0 ) ] ),
+				$lead ? au_t( "<p>$lead</p>", 'au-lead' ) : null,
+			],
+			'au-head',
+			0,
+			[ 'flex_align_items' => 'center', 'max_width' => au_px( 880 ), 'margin' => [ 'unit' => 'px', 'top' => '0', 'right' => 'auto', 'bottom' => '0', 'left' => 'auto', 'isLinked' => false ] ]
+		),
+		'fadeInUp',
+		200
+	);
+};
+/** Preview card (demo or inner page): screenshot with shadow and lift on hover, title below, optional NEW badge. */
+$preview = fn( string $img, string $title, bool $new = false ) => au_imgbox( au_media( $img ), $title, '', 'au-demo' . ( $new ? ' au-new' : '' ), '#', 'center' );
 
 // Hero
-$hero = au_section(
-	'intro',
-	'au-hero au-dark',
+$hero = au_con(
 	[
-		au_w( 'image', [
-			'image'                 => au_media( 'hero-shot-left' ),
-			'image_size'            => 'large',
-			'_position'             => 'absolute',
-			'_element_width'        => 'initial',
-			'_element_custom_width' => [ 'unit' => '%', 'size' => 34, 'sizes' => [] ],
-			'_offset_orientation_h' => 'start',
-			'_offset_x'             => [ 'unit' => '%', 'size' => -5, 'sizes' => [] ],
-			'_offset_orientation_v' => 'end',
-			'_offset_y_end'         => au_px( 0 ),
-		], 'au-shot au-shot-left' ),
-		au_w( 'image', [
-			'image'                 => au_media( 'hero-shot-right' ),
-			'image_size'            => 'large',
-			'_position'             => 'absolute',
-			'_element_width'        => 'initial',
-			'_element_custom_width' => [ 'unit' => '%', 'size' => 34, 'sizes' => [] ],
-			'_offset_orientation_h' => 'end',
-			'_offset_x_end'         => [ 'unit' => '%', 'size' => -5, 'sizes' => [] ],
-			'_offset_orientation_v' => 'end',
-			'_offset_y_end'         => au_px( 0 ),
-		], 'au-shot au-shot-right' ),
+		'content_width'        => 'full',
+		'flex_direction'       => 'column',
+		'flex_justify_content' => 'center',
+		'flex_align_items'     => 'center',
+		'min_height'           => [ 'unit' => 'vh', 'size' => 100, 'sizes' => [] ],
+		'padding'              => au_box( 147, 24, 140, 24 ),
+		'padding_mobile'       => au_box( 140, 16, 120, 16 ),
+		'css_classes'          => 'au-hero au-dark',
+		'_element_id'          => 'intro',
+		'html_tag'             => 'section',
+	] + au_bg( au_media( 'hero-bg' ), .55 ),
+	[
+		au_w( 'image', [ 'image' => au_media( 'hero-shot-left' ), 'image_size' => 'full' ], 'au-shot au-shot-left' ),
+		au_w( 'image', [ 'image' => au_media( 'hero-shot-right' ), 'image_size' => 'full' ], 'au-shot au-shot-right' ),
 		au_stagger(
 			au_stack(
 				[
-					au_eyebrow( 'Made by Elite Author' ),
-					au_h( 'Luxury Hotel and Booking WordPress Theme', 'h1', '', [ 'align' => 'center' ] ),
-					au_btn( 'View Demo', '#demos', 'au-btn-primary', 'center' ),
-					au_list( [ 'Trusted by 10,000+', 'Made by Elite Author', 'Lifetime Free Updates' ], 'au-trust', 'fas fa-star', 'inline' ),
+					au_w( 'heading', [ 'title' => 'Made by Elite Author', 'header_size' => 'div', 'align' => 'center', '_margin' => au_box( 0, 0, 16, 0 ) ], 'au-subtitle' ),
+					au_h( 'Luxury Hotel and Booking WordPress Theme', 'h1', '', [ 'align' => 'center', '_margin' => au_box( 0, 0, 20, 0 ) ] ),
+					au_btn( 'View Demo', '#demos', 'au-btn-main', 'center' ),
+					au_t( '<p><span>Trusted by 10,000+</span><span>Made By Elite Author</span><span>Lifetime Free Update</span></p>', 'au-trust' ),
 				],
 				'au-hero-content',
-				24,
-				[ 'flex_align_items' => 'center', 'width' => [ 'unit' => '%', 'size' => 100, 'sizes' => [] ], 'max_width' => au_px( 980 ) ]
+				0,
+				[ 'flex_align_items' => 'center', 'max_width' => au_px( 1000 ) ]
 			),
 			'fadeInUp',
-			180,
-			200
+			200,
+			400
 		),
 	],
-	au_bg( au_media( 'hero-bg' ), .8 ) + [
-		'min_height'           => [ 'unit' => 'vh', 'size' => 100, 'sizes' => [] ],
-		'flex_justify_content' => 'center',
-		'flex_align_items'     => 'center',
-		'padding'              => au_box( 190, 24, 170, 24 ),
-		'padding_mobile'       => au_box( 150, 16, 120, 16 ),
-	]
+	false
 );
-// The list's last item gets a gap above it from the stack; give the trust strip more room like the original.
-$hero['elements'][2]['elements'][3]['settings']['_margin'] = au_box( 70, 0, 0, 0 );
+$hero['elements'][2]['elements'][3]['settings']['_margin'] = au_box( 60, 0, 0, 0 );
 
-// Highlights
-$highlights = au_section(
-	'highlights',
-	'au-dark au-dark-2',
-	[
-		au_head( 'Powerful Features', 'Effortlessly Create a Hotel Website' ),
-		au_stagger( au_grid( 3, [
-			au_imgbox( au_media( 'feature-1' ), 'Booking Form', 'A built-in reservation form lets guests pick dates, rooms and preferences in a few clicks.', 'au-card' ),
-			au_imgbox( au_media( 'feature-2' ), 'Elementor Page Builder', 'Fast, intuitive drag-and-drop editing. Your layout is ready to publish in minutes.', 'au-card' ),
-			au_imgbox( au_media( 'feature-3' ), 'Pre-designed Templates', 'Twenty elegant homepage designs for hotels, resorts and vacation rentals.', 'au-card' ),
-		], '', 30, 1, 1 ), 'fadeInUp', 180 ),
-	],
-	[ 'padding' => au_box( 60, 24, 110, 24 ) ]
-);
+// Powerful features
+$features = $band( 'highlights', 'au-dark', [
+	$head( 'Powerful Features', 'Effortlessly Create a Hotel Website' ),
+	au_stagger( au_grid( 3, [
+		au_imgbox( au_media( 'feature-1' ), 'Booking Form', 'Our built-in booking form provides a quick and easy reservation, allowing guests to select dates, rooms, and preferences seamlessly.', 'au-feature' ),
+		au_imgbox( au_media( 'feature-2' ), 'Elementor Page Builder', 'A fast, intuitive and smart page builder makes your customization quick and easy. Your layout will be ready for publishing in a minute!', 'au-feature' ),
+		au_imgbox( au_media( 'feature-3' ), 'Pre-designed Templates', 'Includes 20 elegant homepage designs, tailored to showcase hotels, resorts and vacation rentals with style and ease.', 'au-feature' ),
+	], '', 24, 1, 1 ), 'fadeInUp', 300, 300 ),
+] );
 
-// Demo grid (20 homepages)
+// Demo preview (20 homepages)
 $demos = [
-	'Homepage Main', 'Sidebar Demo', 'Safari Resort', 'Homepage Modern', 'Homepage Simple', 'Glamping Hotel', 'Room Slider 1', 'Room Slider 2',
-	'Lake Side 2', 'Lake Side', 'City Apartment', 'Mountain Hotel', 'Ski Resort', 'Minimal', 'Holiday Demo', 'Elegant Demo',
-	'Homepage Bold', 'Homepage Bold 2', 'Homepage Modern 2', 'Beach Resort',
+	'Homepage Main', 'Sidebar Demo', 'Safari Resort', 'Homepage Modern', 'Homepage Simple', 'Glamping Hotel', 'Home Room Slider 1', 'Home Room Slider 2',
+	'Lake Side 2', 'Lake Side', 'Homepage City Apartment', 'Homepage Mountain Hotel', 'Ski Resort', 'Minimal', 'Holiday Demo', 'Elegant Demo',
+	'Homepage Bold', 'Homepage Bold 2', 'Homepage Modern 2', 'Homepage Beach Resort',
 ];
-$new   = [ 'Homepage Bold', 'Homepage Bold 2', 'Homepage Modern 2', 'Beach Resort' ];
+$new   = [ 'Sidebar Demo', 'Safari Resort', 'Homepage Simple', 'Lake Side' ];
 $cards = [];
 foreach ( $demos as $i => $name ) {
-	$cards[] = au_imgbox( au_media( 'demo-' . ( $i + 1 ) ), $name, '', 'au-demo' . ( in_array( $name, $new, true ) ? ' au-new' : '' ), '#', 'center' );
+	$cards[] = $preview( 'demo-' . ( $i + 1 ), $name, in_array( $name, $new, true ) );
 }
-$demo_section = au_section( 'demos', 'au-light', [
-	au_head( 'All demos are included', 'Demo Preview' ),
-	au_stagger( au_grid( 4, $cards, '', 40, 2, 1 ), 'fadeInUp', 120 ),
+$demo_section = $band( 'demos', '', [
+	$head( 'All demos are included', 'Demo Preview' ),
+	au_stagger( au_grid( 4, $cards, '', 24, 2, 1, [ 'grid_gaps' => au_gap( 30, 24 ) ] ), 'fadeIn', 150 ),
 ] );
 
 // Reviews
 $reviews = [
-	[ 'Customer Support', 'Fast, friendly help. They fixed my booking setup the same day.', 'Mauricio M.' ],
-	[ 'Design Quality', 'The most elegant hotel theme I have used. Clients love it.', 'Aruna L.' ],
-	[ 'Customer Support', 'Clear answers and real patience with a beginner like me.', 'Rhea B.' ],
-	[ 'Customizability', 'Every section is editable in Elementor. Rebranding took an afternoon.', 'Neeraj K.' ],
-	[ 'Design Quality', 'Beautiful typography and spacing out of the box.', 'Nora M.' ],
-	[ 'Code Quality', 'Clean, fast and well organised. Easy to extend in a child theme.', 'Sameer A.' ],
-	[ 'Customer Support', 'Support went above and beyond to help with WooCommerce payments.', 'Kofi D.' ],
-	[ 'Feature Availability', 'Room booking, extras, emails: everything a small hotel needs.', 'Lina C.' ],
+	[ 'Customer Support', 'The support was excellent: a quick reply and a working fix in less than a day. Thanks and congrats.', 'mendoza_m' ],
+	[ 'Customer Support', 'Awesome support. My upload failed at first; they fixed it right away and helped me install the theme. Thanks a lot!', 'aruna.lis' ],
+	[ 'Design Quality', 'A truly five-star product. The design and the booking features are both excellent, and support is quick and professional.', 'rh_business' ],
+	[ 'Other', 'Thank you again for the great and quick support. Sensational!', 'compute_mobi' ],
+	[ 'Design Quality', 'Very nice design!', 'nora_milena' ],
+	[ 'Customer Support', 'Very good support. All my issues were solved fast. Highly recommended.', 'sameer.a' ],
+	[ 'Customer Support', 'Top-notch support: the issue was fixed within a day, and the theme is beautiful and easy to customise.', 'kode_city' ],
+	[ 'Customizability', 'Easy customization, error-free code, fast loading: everything is fantastic. Thank you, team.', 'neeraj_dev' ],
 ];
+$leaf  = '<div class="au-avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#8bb440" d="M19.5 3.5C11 3.6 5.3 7.6 5 14.6c-.1 1.6.3 3.1 1 4.3-1 .8-1.7 1.6-2 2.6l1.4.5c.3-.7.9-1.4 1.6-2 1.3 1.1 3 1.6 4.7 1.4 6.6-.9 8.3-8.2 7.8-17.9zM9.7 16.9c1.6-2.7 4-5.2 7-7-2.4 2.4-4.6 5-6 7.7-.4-.2-.7-.4-1-.7z"/></svg></div>';
 $rcards = [];
 foreach ( $reviews as [ $cat, $quote, $who ] ) {
 	$rcards[] = au_stack( [
-		au_h( $cat, 'div', 'au-review-cat' ),
-		au_stars( 5 ),
-		au_h( '“' . $quote . '”', 'h4', 'au-review-quote' ),
-		au_h( $who, 'div', 'au-review-author' ),
-	], 'au-review', 10 );
+		au_t( "<p>For <b>$cat</b></p>", 'au-review-for' ),
+		au_h( $quote, 'h3', 'au-review-quote' ),
+		au_row( [
+			au_w( 'html', [ 'html' => $leaf ] ),
+			au_stack( [ au_h( $who, 'h4', 'au-author-name' ), au_stars( 5 ) ], '', 4 ),
+		], 'au-author', 20, [ 'flex_wrap' => 'nowrap' ] ),
+	], 'au-review', 24 );
 }
-$review_section = au_section( 'reviews', 'au-alt', [
-	au_head( 'Real Reviews', 'What Our Customers Are Saying' ),
-	au_anim( au_stack( [
-		au_con( [ 'flex_direction' => 'row', 'flex_wrap' => 'nowrap', 'flex_gap' => au_gap( 30 ), 'flex_align_items' => 'stretch', 'css_classes' => 'au-review-track' ], $rcards ),
-	], 'au-reviews', 0 ), 'fadeInUp' ),
-] );
+$review_section = au_con( [
+	'content_width'  => 'boxed',
+	'boxed_width'    => au_px( 1200 ),
+	'flex_direction' => 'column',
+	'flex_gap'       => au_gap( 0 ),
+	'padding'        => au_box( 140, 24 ),
+	'padding_mobile' => au_box( 80, 16 ),
+	'_element_id'    => 'reviews',
+	'html_tag'       => 'section',
+], [
+	$head( 'Real Reviews', 'What Our Customers Are Saying' ),
+	au_stagger( au_con( [ 'flex_direction' => 'row', 'flex_wrap' => 'wrap', 'flex_justify_content' => 'center', 'flex_align_items' => 'stretch', 'flex_gap' => au_gap( 24 ), 'css_classes' => 'au-review-grid' ], $rcards ), 'fadeInUp', 0 ),
+], false );
 
-// Booking features (dark rounded panel)
-$booking = [
-	[ 'Room Management', 'Add rooms with prices, capacity, amenities and galleries from one screen.' ],
-	[ 'Room Reservation', 'Guests book and pay online; availability updates instantly.' ],
-	[ 'Room Search & Filter', 'Search by date, guests and price so visitors find the right room fast.' ],
-	[ 'Extra Services', 'Sell breakfast, airport transfers or spa sessions with each booking.' ],
-	[ 'Room List', 'Grid and list layouts show your rooms with prices and key details.' ],
-	[ 'Email Notification', 'Automatic confirmation emails go to guests and to the hotel.' ],
-];
-$bcards = [];
-foreach ( $booking as $i => [ $t, $d ] ) {
-	$bcards[] = au_imgbox( au_media( 'booking-' . ( $i + 1 ) ), $t, $d, 'au-bfeature' );
+// Booking features: dark rounded panel with a carousel of the six feature cards.
+$booking = [ 'Room Management', 'Room Reservation', 'Room Search & Filter', 'Extra Services', 'Room List', 'Email Notification' ];
+$slides  = [];
+foreach ( $booking as $i => $title ) {
+	$m        = au_media( 'booking-' . ( $i + 1 ), $title );
+	$slides[] = [ 'id' => $m['id'], 'url' => $m['url'] ];
 }
-$booking_section = au_section( 'features', 'au-light', [
-	au_stack( [
-		au_head( 'Booking Features', 'Room Management & Booking', 'Room booking is built in, with WooCommerce checkout for secure online payments.' ),
-		au_stagger( au_grid( 3, $bcards, '', 30, 2, 1 ), 'fadeInUp', 150, 0, 3 ),
+$booking_section = $band( 'features', '', [
+	au_anim( au_stack( [
+		$head( 'Booking Features', 'Room Management & Booking', 'Aurelia makes a hotel website with booking simple. Its built-in room booking system, combined with WooCommerce payments, lets you accept secure online payments and manage bookings seamlessly.' ),
+		au_w( 'image-carousel', [
+			'carousel'               => $slides,
+			'thumbnail_size'         => 'large',
+			'slides_to_show'         => '3',
+			'slides_to_show_tablet'  => '2',
+			'slides_to_show_mobile'  => '1',
+			'slides_to_scroll'       => '1',
+			'navigation'             => 'arrows',
+			'caption_type'           => 'title',
+			'link_to'                => 'none',
+			'image_stretch'          => 'yes',
+			'autoplay'               => 'yes',
+			'autoplay_speed'         => 5000,
+			'pause_on_hover'         => 'yes',
+			'infinite'               => 'yes',
+			'speed'                  => 600,
+			'image_spacing'          => 'custom',
+			'image_spacing_custom'   => au_px( 30 ),
+			'_margin'                => au_box( 40, 0, 0, 0 ),
+		], 'au-rooms' ),
 	], 'au-panel au-dark', 0, [
-		'padding'        => au_box( 90, 60 ),
-		'padding_tablet' => au_box( 70, 30 ),
-		'padding_mobile' => au_box( 56, 18 ),
-	] ),
-], [ 'padding' => au_box( 0, 24, 0, 24 ), 'padding_mobile' => au_box( 0, 12, 0, 12 ) ] );
+		'padding'        => au_box( 108, 0 ),
+		'padding_mobile' => au_box( 64, 0 ),
+	] ), 'fadeInUp' ),
+], [ 'padding' => au_box( 0, 48 ), 'padding_tablet' => au_box( 0, 32 ), 'padding_mobile' => au_box( 0, 12 ) ] );
 
 // Inner pages
-$inner = [ 'Rooms', 'Room Single', 'Special Offers', 'About', 'Facilities', 'Gallery', 'Gallery Carousel', 'News', 'News Single', 'Contact' ];
+$inner  = [ 'Rooms', 'Room Single', 'Special Offers', 'About', 'Facilities', 'Gallery', 'Gallery Carousel', 'News', 'News Single', 'Contact' ];
 $icards = [];
 foreach ( $inner as $i => $name ) {
-	$icards[] = au_imgbox( au_media( 'inner-' . ( $i + 1 ) ), $name, '', 'au-inner', '#', 'center' );
+	$icards[] = $preview( 'inner-' . ( $i + 1 ), $name );
 }
-$inner_section = au_section( 'inner-pages', 'au-light', [
-	au_head( 'Ready-made Layouts', 'Inner Pages Preview' ),
-	au_stagger( au_grid( 5, $icards, '', 30, 3, 2 ), 'fadeInUp', 110, 0, 5 ),
+$inner_section = $band( 'inner-pages', '', [
+	$head( 'All pages are included', 'Inner Pages Preview' ),
+	au_stagger( au_grid( 4, $icards, '', 24, 2, 1, [ 'grid_gaps' => au_gap( 30, 24 ) ] ), 'fadeIn', 150 ),
 ] );
 
-// Pricing
-$plans = [
-	[ '1 Site License', '$59', '$39', [ '1 site', 'All demos included', '1 year support', 'Lifetime updates', '30-day money-back guarantee' ], false ],
-	[ '10 Sites License', '$129', '$99', [ '10 sites', 'All demos included', '1 year support', 'Lifetime updates', '30-day money-back guarantee' ], true ],
-	[ 'Unlimited Sites License', '$199', '$159', [ 'Unlimited sites', 'All demos included', '1 year support', 'Lifetime updates', '30-day money-back guarantee' ], false ],
-	[ 'Marketplace License', '', '$69', [ '1 site', 'All demos included', '6 months support', 'Lifetime updates', 'Bought through a marketplace' ], false ],
-];
-$pcards = [];
-foreach ( $plans as [ $name, $old, $price, $items, $featured ] ) {
-	$pcards[] = au_stack( [
-		au_h( $name, 'h3' ),
-		au_h( ( $old ? "<del>$old</del>" : '' ) . $price . '<small>one-time</small>', 'div', 'au-price' ),
-		au_t( '<p>Pay once, use it forever.</p>', 'au-plan-note' ),
-		au_list( $items, 'au-plan-list' ),
-		au_btn( 'Purchase Now', '#', $featured ? 'au-btn-primary au-btn-block' : 'au-btn-dark au-btn-block' ),
-	], 'au-plan' . ( $featured ? ' au-plan-featured' : '' ), 14 );
-}
-$pricing_section = au_section( 'pricing', 'au-alt', [
-	au_head( 'Simple Pricing', 'Choose Your Plan' ),
-	au_stagger( au_grid( 4, $pcards, '', 30, 2, 1, [ 'grid_align_items' => 'stretch' ] ), 'fadeInUp', 140 ),
-] );
+// Final call to action (full screen, like the hero)
+$cta = au_con(
+	[
+		'content_width'        => 'full',
+		'flex_direction'       => 'column',
+		'flex_justify_content' => 'center',
+		'flex_align_items'     => 'center',
+		'min_height'           => [ 'unit' => 'vh', 'size' => 100, 'sizes' => [] ],
+		'padding'              => au_box( 140, 24 ),
+		'padding_mobile'       => au_box( 100, 16 ),
+		'css_classes'          => 'au-cta au-dark',
+		'_element_id'          => 'get',
+		'html_tag'             => 'section',
+	] + au_bg( au_media( 'cta-bg' ), .45 ),
+	[
+		au_stagger( au_stack( [
+			au_w( 'heading', [ 'title' => 'Get Aurelia Now', 'header_size' => 'div', 'align' => 'center', '_margin' => au_box( 0, 0, 16, 0 ) ], 'au-subtitle' ),
+			au_h( 'Build stunning and powerful hotel website in no time!', 'h1', '', [ 'align' => 'center', '_margin' => au_box( 0, 0, 20, 0 ) ] ),
+			au_t( '<p style="text-align:center">One-time purchase only, no additional fee required!</p>', 'au-cta-text' ),
+			au_btn( '$39 - Purchase Now', $buy, 'au-btn-main', 'center' ),
+		], 'au-cta-content', 0, [ 'flex_align_items' => 'center', 'max_width' => au_px( 1000 ) ] ), 'fadeInUp', 200 ),
+	],
+	false
+);
 
-// Final call to action
-$cta = au_section( 'get', 'au-cta au-dark', [
-	au_stagger( au_stack( [
-		au_eyebrow( 'Get Aurelia Now' ),
-		au_h( 'Build a stunning, powerful hotel website in no time!', 'h2', '', [ 'align' => 'center' ] ),
-		au_t( '<p style="text-align:center">One-time purchase only. No additional fees required.</p>' ),
-		au_row( [ au_btn( '$39 – Purchase Now', $buy, 'au-btn-primary' ), au_btn( 'Compare plans', $buy, 'au-btn-outline' ) ], '', 14, [ 'flex_justify_content' => 'center', 'margin' => au_box( 16, 0, 0, 0 ) ] ),
-	], '', 14, [ 'max_width' => au_px( 860 ), 'flex_align_items' => 'center', 'margin' => [ 'unit' => 'px', 'top' => '0', 'right' => 'auto', 'bottom' => '0', 'left' => 'auto', 'isLinked' => false ] ] ), 'fadeInUp', 150 ),
-], au_bg( au_media( 'cta-bg' ), .72 ) + [
-	'padding'                  => au_box( 170, 24 ),
-	'padding_mobile'           => au_box( 110, 16 ),
-	'background_attachment'    => 'fixed',
-] );
-
-$data = [ $hero, $highlights, $demo_section, $review_section, $booking_section, $inner_section, $pricing_section, $cta ];
+$data = [ $hero, $features, $demo_section, $review_section, $booking_section, $inner_section, $cta ];
 $home = au_save_page( 'home', 'Home', $data );
 echo "page: home ($home)\n";
 
-/* 4. Front page and header menu. */
+/* 4. Front page and header menu (Intro, Demos, Features as on the reference). */
 update_option( 'show_on_front', 'page' );
 update_option( 'page_on_front', $home );
-
 $menu_name = 'Main';
 $menu      = wp_get_nav_menu_object( $menu_name );
 $menu_id   = $menu ? $menu->term_id : wp_create_nav_menu( $menu_name );
 foreach ( wp_get_nav_menu_items( $menu_id ) ?: [] as $item ) {
 	wp_delete_post( $item->ID, true );
 }
-foreach ( [ 'Intro' => '#intro', 'Demos' => '#demos', 'Features' => '#features', 'Reviews' => '#reviews', 'Pricing' => '#pricing' ] as $title => $url ) {
+foreach ( [ 'Intro' => '#intro', 'Demos' => '#demos', 'Features' => '#highlights' ] as $title => $url ) {
 	wp_update_nav_menu_item( $menu_id, 0, [ 'menu-item-title' => $title, 'menu-item-url' => $url, 'menu-item-status' => 'publish', 'menu-item-type' => 'custom' ] );
 }
 $locations           = get_theme_mod( 'nav_menu_locations', [] );
@@ -250,4 +278,4 @@ if ( class_exists( '\Elementor\Plugin' ) ) {
 	\Elementor\Plugin::$instance->files_manager->clear_cache();
 	echo "elementor css cleared\n";
 }
-echo "done: " . AU_URL . "/\n";
+echo 'done: ' . AU_URL . "/\n";

@@ -35,13 +35,17 @@ function au_cols( $n ) {
 
 /* ---------- Media ---------- */
 
-/** Imports _build/images/<name>.jpg into the Media Library once; returns [ 'id' => …, 'url' => … ]. */
-function au_media( string $name ) {
+/**
+ * Imports _build/images/<name>.png or .jpg into the Media Library once; returns [ 'id' => …, 'url' => … ].
+ * $title is the attachment title (the image carousel shows it as the caption).
+ */
+function au_media( string $name, string $title = '' ) {
 	static $cache = [];
 	if ( isset( $cache[ $name ] ) ) {
 		return $cache[ $name ];
 	}
-	$src = __DIR__ . "/images/$name.jpg";
+	$ext = file_exists( __DIR__ . "/images/$name.png" ) ? 'png' : 'jpg';
+	$src = __DIR__ . "/images/$name.$ext";
 	if ( ! file_exists( $src ) ) {
 		throw new RuntimeException( "missing image $src" );
 	}
@@ -60,12 +64,15 @@ function au_media( string $name ) {
 		require_once ABSPATH . 'wp-admin/includes/image.php';
 		$tmp = wp_tempnam( $name );
 		copy( $src, $tmp );
-		$id = media_handle_sideload( [ 'name' => "aurelia-$name.jpg", 'tmp_name' => $tmp ], 0, ucwords( str_replace( '-', ' ', $name ) ) );
+		$id = media_handle_sideload( [ 'name' => "aurelia-$name.$ext", 'tmp_name' => $tmp ], 0, $title ?: ucwords( str_replace( '-', ' ', $name ) ) );
 		if ( is_wp_error( $id ) ) {
 			throw new RuntimeException( "image $name: " . $id->get_error_message() );
 		}
 		update_post_meta( $id, '_au_source', $name );
 		update_post_meta( $id, '_au_hash', $hash );
+	}
+	if ( $title && get_the_title( $id ) !== $title ) {
+		wp_update_post( [ 'ID' => $id, 'post_title' => $title ] );
 	}
 	return $cache[ $name ] = [ 'id' => (int) $id, 'url' => wp_get_attachment_url( $id ), 'alt' => '', 'source' => 'library' ];
 }

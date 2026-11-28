@@ -417,7 +417,7 @@ $mock = function ( int $i ) use ( $demos, $P, $room ) {
 
 echo "photos:\n";
 plain_photo( $P['elegantbed'], 'hero-bg', 1920, 1200, .45 );
-plain_photo( $P['glassroom'], 'cta-bg', 1920, 1200 );
+plain_photo( $P['warmroom'], 'cta-bg', 1920, 1200 );
 
 /* Hero side collages (like the original's two stacks of screenshots), 1532 x 1474 each, transparent background. */
 echo "hero collages:\n";
@@ -546,8 +546,6 @@ foreach ( range( 0, 5 ) as $n ) {
 }
 rect( $im, 800, 612, 120, 40, '#ab8965' );
 text( $im, 'Update', 15, 860, 638, '#ffffff', $S, 'c' );
-rect( $im, 930, 120, 120, 120, '#ab8965' );
-text( $im, '+', 70, 990, 210, '#ffffff', $S, 'c' );
 save( $im, 'feature-2' );
 
 // 3. Template collage on a warm backdrop.
