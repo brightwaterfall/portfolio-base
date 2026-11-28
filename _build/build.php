@@ -33,13 +33,13 @@ $kit['system_typography'] = [ $font( 'primary', 'Primary', 'Marcellus', '300' ),
 $kit['container_width']       = au_px( 1320 );
 $kit['container_padding']     = au_box( 0 );
 $kit['space_between_widgets'] = au_gap( 0 );
-$kit['site_name']             = 'Aurelia';
+$kit['site_name']             = get_bloginfo( 'name' );
 update_post_meta( $kit_id, '_elementor_page_settings', $kit );
 echo "site settings: kit $kit_id\n";
 
 /* 3. Content. */
 au_begin( 'home-v2' );
-$buy = '#demos';
+$buy = '#get'; // the "Start a Project" link: set your contact page or mailto: address here
 
 /** A full-width band with the reference's 48px side gutters (container-fluid px-lg-5). */
 $band = function ( string $id, string $class, array $children, array $s = [] ) {
@@ -91,17 +91,17 @@ $hero = au_con(
 		'css_classes'          => 'au-hero au-dark',
 		'_element_id'          => 'intro',
 		'html_tag'             => 'section',
-	] + au_bg( au_media( 'hero-bg' ), .55 ),
+	] + au_bg( au_media( 'shop-hero-bg' ), .55 ),
 	[
-		au_w( 'image', [ 'image' => au_media( 'hero-shot-left' ), 'image_size' => 'full' ], 'au-shot au-shot-left' ),
-		au_w( 'image', [ 'image' => au_media( 'hero-shot-right' ), 'image_size' => 'full' ], 'au-shot au-shot-right' ),
+		au_w( 'image', [ 'image' => au_media( 'shop-shot-left' ), 'image_size' => 'full' ], 'au-shot au-shot-left' ),
+		au_w( 'image', [ 'image' => au_media( 'shop-shot-right' ), 'image_size' => 'full' ], 'au-shot au-shot-right' ),
 		au_stagger(
 			au_stack(
 				[
-					au_w( 'heading', [ 'title' => 'Made by Elite Author', 'header_size' => 'div', 'align' => 'center', '_margin' => au_box( 0, 0, 16, 0 ) ], 'au-subtitle' ),
-					au_h( 'Luxury Hotel and Booking WordPress Theme', 'h1', '', [ 'align' => 'center', '_margin' => au_box( 0, 0, 20, 0 ) ] ),
-					au_btn( 'View Demo', '#demos', 'au-btn-main', 'center' ),
-					au_t( '<p><span>Trusted by 10,000+</span><span>Made By Elite Author</span><span>Lifetime Free Update</span></p>', 'au-trust' ),
+					au_w( 'heading', [ 'title' => 'E-commerce Web Developer', 'header_size' => 'div', 'align' => 'center', '_margin' => au_box( 0, 0, 16, 0 ) ], 'au-subtitle' ),
+					au_h( 'High-Converting Online Stores<br>Built to Sell', 'h1', '', [ 'align' => 'center', '_margin' => au_box( 0, 0, 20, 0 ) ] ),
+					au_btn( 'View Portfolio', '#demos', 'au-btn-main', 'center' ),
+					au_t( '<p><span>45+ Projects Delivered</span><span>Shopify &amp; WooCommerce</span><span>Speed &amp; SEO Focused</span></p>', 'au-trust' ),
 				],
 				'au-hero-content',
 				0,
@@ -118,11 +118,11 @@ $hero['elements'][2]['elements'][3]['settings']['_margin'] = au_box( 60, 0, 0, 0
 
 // Powerful features
 $features = $band( 'highlights', 'au-dark', [
-	$head( 'Powerful Features', 'Effortlessly Create a Hotel Website' ),
+	$head( 'What I Do', 'E-commerce Websites That Convert' ),
 	au_stagger( au_grid( 3, [
-		au_imgbox( au_media( 'feature-1' ), 'Booking Form', 'Our built-in booking form provides a quick and easy reservation, allowing guests to select dates, rooms, and preferences seamlessly.', 'au-feature' ),
-		au_imgbox( au_media( 'feature-2' ), 'Elementor Page Builder', 'A fast, intuitive and smart page builder makes your customization quick and easy. Your layout will be ready for publishing in a minute!', 'au-feature' ),
-		au_imgbox( au_media( 'feature-3' ), 'Pre-designed Templates', 'Includes 20 elegant homepage designs, tailored to showcase hotels, resorts and vacation rentals with style and ease.', 'au-feature' ),
+		au_imgbox( au_media( 'service-1' ), 'Custom Shopify Stores', 'Theme development and customisation, built around your brand and your products, and ready to sell from day one.', 'au-feature' ),
+		au_imgbox( au_media( 'service-2' ), 'Cart, Checkout & Payments', 'Smooth cart and checkout flows with express payments, upsells and shipping rules that turn visitors into customers.', 'au-feature' ),
+		au_imgbox( au_media( 'service-3' ), 'Every Major Platform', 'Shopify, WordPress / WooCommerce, Webflow, Framer and Next.js: the right tool for each store, brand site or landing page.', 'au-feature' ),
 	], '', 24, 1, 1 ), 'fadeInUp', 300, 300 ),
 ] );
 
@@ -162,15 +162,17 @@ $demo_section = $band( 'demos', '', [
 ] );
 
 // Reviews
+// PLACEHOLDERS: replace each with a real client quote (project type, quote, client name or store) before publishing.
+$ph      = '[Client quote] What did you build for them, and what changed for their store? Replace this with their own words.';
 $reviews = [
-	[ 'Customer Support', 'The support was excellent: a quick reply and a working fix in less than a day. Thanks and congrats.', 'mendoza_m' ],
-	[ 'Customer Support', 'Awesome support. My upload failed at first; they fixed it right away and helped me install the theme. Thanks a lot!', 'aruna.lis' ],
-	[ 'Design Quality', 'A truly five-star product. The design and the booking features are both excellent, and support is quick and professional.', 'rh_business' ],
-	[ 'Other', 'Thank you again for the great and quick support. Sensational!', 'compute_mobi' ],
-	[ 'Design Quality', 'Very nice design!', 'nora_milena' ],
-	[ 'Customer Support', 'Very good support. All my issues were solved fast. Highly recommended.', 'sameer.a' ],
-	[ 'Customer Support', 'Top-notch support: the issue was fixed within a day, and the theme is beautiful and easy to customise.', 'kode_city' ],
-	[ 'Customizability', 'Easy customization, error-free code, fast loading: everything is fantastic. Thank you, team.', 'neeraj_dev' ],
+	[ 'Shopify Store', $ph, '[Client name]' ],
+	[ 'WooCommerce Build', $ph, '[Client name]' ],
+	[ 'Shopify Store', $ph, '[Client name]' ],
+	[ 'Webflow Website', $ph, '[Client name]' ],
+	[ 'Framer Landing Page', $ph, '[Client name]' ],
+	[ 'Speed Optimisation', $ph, '[Client name]' ],
+	[ 'Next.js Storefront', $ph, '[Client name]' ],
+	[ 'Store Redesign', $ph, '[Client name]' ],
 ];
 $leaf  = '<div class="au-avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#8bb440" d="M19.5 3.5C11 3.6 5.3 7.6 5 14.6c-.1 1.6.3 3.1 1 4.3-1 .8-1.7 1.6-2 2.6l1.4.5c.3-.7.9-1.4 1.6-2 1.3 1.1 3 1.6 4.7 1.4 6.6-.9 8.3-8.2 7.8-17.9zM9.7 16.9c1.6-2.7 4-5.2 7-7-2.4 2.4-4.6 5-6 7.7-.4-.2-.7-.4-1-.7z"/></svg></div>';
 $rcards = [];
@@ -194,20 +196,20 @@ $review_section = au_con( [
 	'_element_id'    => 'reviews',
 	'html_tag'       => 'section',
 ], [
-	$head( 'Real Reviews', 'What Our Customers Are Saying' ),
+	$head( 'Client Feedback', 'What My Clients Say' ),
 	au_stagger( au_con( [ 'flex_direction' => 'row', 'flex_wrap' => 'wrap', 'flex_justify_content' => 'center', 'flex_align_items' => 'stretch', 'flex_gap' => au_gap( 24 ), 'css_classes' => 'au-review-grid' ], $rcards ), 'fadeInUp', 0 ),
 ], false );
 
-// Booking features: dark rounded panel with a carousel of the six feature cards.
-$booking = [ 'Room Management', 'Room Reservation', 'Room Search & Filter', 'Extra Services', 'Room List', 'Email Notification' ];
+// Store features: dark rounded panel with a carousel of the six feature cards.
+$booking = [ 'Product Pages', 'Cart & Checkout', 'Search & Filters', 'Upsells & Bundles', 'Speed & SEO', 'Orders & Emails' ];
 $slides  = [];
 foreach ( $booking as $i => $title ) {
-	$m        = au_media( 'booking-' . ( $i + 1 ), $title );
+	$m        = au_media( 'shop-feature-' . ( $i + 1 ), $title );
 	$slides[] = [ 'id' => $m['id'], 'url' => $m['url'] ];
 }
 $booking_section = $band( 'features', '', [
 	au_anim( au_stack( [
-		$head( 'Booking Features', 'Room Management & Booking', 'Aurelia makes a hotel website with booking simple. Its built-in room booking system, combined with WooCommerce payments, lets you accept secure online payments and manage bookings seamlessly.' ),
+		$head( 'Store Features', 'Everything Your Store Needs', 'From product pages to the order confirmation email, every step of the buying journey is designed, built and tested to load fast, look sharp and sell more.' ),
 		au_w( 'image-carousel', [
 			'carousel'               => $slides,
 			'thumbnail_size'         => 'large',
@@ -247,13 +249,13 @@ $cta = au_con(
 		'css_classes'          => 'au-cta au-dark',
 		'_element_id'          => 'get',
 		'html_tag'             => 'section',
-	] + au_bg( au_media( 'cta-bg' ), .45 ),
+	] + au_bg( au_media( 'shop-cta-bg' ), .4 ),
 	[
 		au_stagger( au_stack( [
-			au_w( 'heading', [ 'title' => 'Get Aurelia Now', 'header_size' => 'div', 'align' => 'center', '_margin' => au_box( 0, 0, 16, 0 ) ], 'au-subtitle' ),
-			au_h( 'Build stunning and powerful hotel website in no time!', 'h1', '', [ 'align' => 'center', '_margin' => au_box( 0, 0, 20, 0 ) ] ),
-			au_t( '<p style="text-align:center">One-time purchase only, no additional fee required!</p>', 'au-cta-text' ),
-			au_btn( '$39 - Purchase Now', $buy, 'au-btn-main', 'center' ),
+			au_w( 'heading', [ 'title' => "Let's Work Together", 'header_size' => 'div', 'align' => 'center', '_margin' => au_box( 0, 0, 16, 0 ) ], 'au-subtitle' ),
+			au_h( 'Ready to launch a store<br>that really sells?', 'h1', '', [ 'align' => 'center', '_margin' => au_box( 0, 0, 20, 0 ) ] ),
+			au_t( '<p style="text-align:center">From a single landing page to a complete Shopify or WooCommerce store.</p>', 'au-cta-text' ),
+			au_btn( 'Start a Project', $buy, 'au-btn-main', 'center' ),
 		], 'au-cta-content', 0, [ 'flex_align_items' => 'center', 'max_width' => au_px( 1000 ) ] ), 'fadeInUp', 200 ),
 	],
 	false
@@ -272,7 +274,7 @@ $menu_id   = $menu ? $menu->term_id : wp_create_nav_menu( $menu_name );
 foreach ( wp_get_nav_menu_items( $menu_id ) ?: [] as $item ) {
 	wp_delete_post( $item->ID, true );
 }
-foreach ( [ 'Intro' => '#intro', 'Portfolio' => '#demos', 'Features' => '#highlights' ] as $title => $url ) {
+foreach ( [ 'Intro' => '#intro', 'Portfolio' => '#demos', 'Services' => '#highlights' ] as $title => $url ) {
 	wp_update_nav_menu_item( $menu_id, 0, [ 'menu-item-title' => $title, 'menu-item-url' => $url, 'menu-item-status' => 'publish', 'menu-item-type' => 'custom' ] );
 }
 $locations           = get_theme_mod( 'nav_menu_locations', [] );

@@ -7,6 +7,7 @@ require __DIR__ . '/bootstrap.php';
 require AU_SITE . '/wp-load.php';
 require_once ABSPATH . 'wp-admin/includes/plugin.php';
 require_once ABSPATH . 'wp-admin/includes/theme.php';
+wp_set_current_user( 1 ); // Elementor syncs the tagline into its site settings, which needs an admin
 
 if ( get_stylesheet() !== 'aurelia' ) {
 	switch_theme( 'aurelia' );
@@ -18,7 +19,7 @@ if ( ! is_plugin_active( 'elementor/elementor.php' ) ) {
 }
 
 foreach ( [
-	'blogdescription'        => 'Luxury hotel and booking website theme',
+	'blogdescription'        => 'E-commerce website development',
 	'blog_public'            => 0,
 	'default_comment_status' => 'closed',
 	'default_ping_status'    => 'closed',
