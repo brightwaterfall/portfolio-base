@@ -30,15 +30,18 @@ add_filter( 'hello_elementor_skip_link_url', fn() => '#au-content' );
 
 /* Promo bar settings (Customizer). */
 add_action( 'customize_register', function ( $wp ) {
-	$wp->add_section( 'au_promo', [ 'title' => 'Promo bar', 'priority' => 30 ] );
+	$wp->add_section( 'au_promo', [ 'title' => 'Offer bar & header', 'priority' => 30 ] );
 	$fields = [
-		'au_promo_show'   => [ 'Show the promo bar', 'checkbox', 1 ],
-		'au_promo_title'  => [ 'Badge', 'text', 'Black Friday' ],
-		'au_promo_text'   => [ 'Text (HTML allowed: <strong>)', 'text', 'Up to <strong>20% OFF</strong> on every theme &amp; bundle <span class="au-sep">·</span> <span class="au-tail">lifetime updates included</span>' ],
-		'au_promo_coupon' => [ 'Coupon code', 'text', 'BLACK20' ],
-		'au_promo_end'    => [ 'Sale ends (YYYY-MM-DD HH:MM, site time)', 'text', '' ],
-		'au_promo_url'    => [ '"Grab the deal" link', 'url', '#demos' ],
-		'au_buy_url'      => [ '"Purchase Now" link (header)', 'url', '#demos' ],
+		'au_promo_show'    => [ 'Show the offer bar', 'checkbox', 1 ],
+		'au_promo_title'   => [ 'Badge', 'text', 'Available' ],
+		'au_promo_text'    => [ 'Text (HTML allowed: <strong>)', 'text', 'Now booking <strong>new e-commerce projects</strong> <span class="au-sep">·</span> <span class="au-tail">Shopify, WooCommerce, Webflow, Framer &amp; Next.js</span>' ],
+		'au_promo_timer'   => [ 'Show the countdown', 'checkbox', 0 ],
+		'au_promo_end'     => [ 'Countdown ends (YYYY-MM-DD HH:MM, site time)', 'text', '' ],
+		'au_promo_coupon'  => [ 'Coupon code (empty = hidden)', 'text', '' ],
+		'au_promo_cta'     => [ 'Button text', 'text', 'Get a quote' ],
+		'au_promo_url'     => [ 'Button link', 'url', '#get' ],
+		'au_buy_text'      => [ 'Header button text', 'text', 'Start a Project' ],
+		'au_buy_url'       => [ 'Header button link', 'url', '#get' ],
 	];
 	foreach ( $fields as $id => [ $label, $type, $default ] ) {
 		$wp->add_setting( $id, [ 'default' => $default, 'sanitize_callback' => 'checkbox' === $type ? 'absint' : ( 'url' === $type ? 'esc_url_raw' : 'wp_kses_post' ) ] );
