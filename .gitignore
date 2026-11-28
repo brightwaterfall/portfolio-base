@@ -1,0 +1,19 @@
+# WordPress core (copied from the local pontedi site; restore with any WordPress 7.1.4 download)
+/wp-admin/
+/wp-includes/
+/*.php
+!/_build/
+/license.txt
+/readme.html
+/wp-config.php
+/.htaccess
+
+# Third-party plugins/themes and generated files
+/wp-content/plugins/
+/wp-content/themes/hello-elementor/
+/wp-content/uploads/
+/wp-content/upgrade/
+/wp-content/cache/
+
+# Downloaded photo cache (re-downloaded by make-images.php)
+/_build/images/src/
