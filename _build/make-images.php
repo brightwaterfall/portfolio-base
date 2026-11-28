@@ -136,6 +136,9 @@ function homepage( string $name, string $hero, array $cards, string $title, stri
 		text( $im, [ 'Deluxe Room', 'Junior Suite', 'Family Suite' ][ $i ], 15 * $k, $x, $sy + 285 * $k, $tc, $SERIF );
 		lines( $im, $x, $sy + 300 * $k, $cw * .8, 2, $dark ? '#3a3a3a' : '#e3ded6', 12 * $k, 5 * $k );
 	}
+	if ( '' === $name ) {
+		return $im;
+	}
 	save( $im, $name );
 }
 
@@ -248,10 +251,86 @@ function inner_page( string $name, string $title, string $hero, array $pics, str
 	// Footer strip
 	rect( $im, 0, $H - 70 * $k, $W, 70 * $k, '#181818' );
 	text( $im, 'AURELIA', 12 * $k, $m, $H - 30 * $k, '#ffffff', $SERIF );
+	if ( '' === $name ) {
+		return $im;
+	}
 	save( $im, $name );
 }
 
+/* ---------- Composition helpers ---------- */
+
+/** Copies the top part of $src (cropped to the box's aspect) into the box, with optional rounded corners and shadow. */
+function place( $dst, $src, $x, $y, $w, $h, int $radius = 0, bool $shadow = false ) {
+	$x = (int) round( $x ); $y = (int) round( $y ); $w = (int) round( $w ); $h = (int) round( $h );
+	if ( $shadow ) {
+		for ( $i = 14; $i > 0; $i -= 2 ) {
+			rect( $dst, $x - $i + 6, $y - $i + 14, $w + 2 * $i, $h + 2 * $i, '#000000', .018 );
+		}
+	}
+	$sw   = imagesx( $src );
+	$sh   = imagesy( $src );
+	$tile = imagecreatetruecolor( $w, $h );
+	if ( $sw * $h / $w <= $sh ) { // source tall enough: top crop at full width
+		imagecopyresampled( $tile, $src, 0, 0, 0, 0, $w, $h, $sw, (int) round( $sw * $h / $w ) );
+	} else { // page shorter than the box: full width, the rest in the page colour
+		imagefill( $tile, 0, 0, imagecolorat( $src, 2, $sh - 2 ) );
+		imagecopyresampled( $tile, $src, 0, 0, 0, 0, $w, (int) round( $sh * $w / $sw ), $sw, $sh );
+	}
+	if ( $radius ) {
+		round_corners( $tile, $radius, $dst, $x, $y );
+	} else {
+		imagecopy( $dst, $tile, $x, $y, 0, 0, $w, $h );
+	}
+	imagedestroy( $tile );
+}
+/** Copies $tile onto $dst at (x, y), leaving its corners transparent (rounded). */
+function round_corners( $tile, int $r, $dst, int $x, int $y ) {
+	$w = imagesx( $tile );
+	$h = imagesy( $tile );
+	for ( $ty = 0; $ty < $h; $ty++ ) {
+		$skip = 0;
+		$dy   = $ty < $r ? $r - $ty : ( $ty >= $h - $r ? $ty - ( $h - $r - 1 ) : 0 );
+		if ( $dy ) {
+			$skip = (int) ceil( $r - sqrt( max( 0, $r * $r - $dy * $dy ) ) );
+		}
+		imagecopy( $dst, $tile, $x + $skip, $y + $ty, $skip, $ty, $w - 2 * $skip, 1 );
+	}
+}
+function blurred( string $id, int $w, int $h ) {
+	$small = imagecreatetruecolor( (int) ( $w / 8 ), (int) ( $h / 8 ) );
+	cover( $small, photo( $id ), 0, 0, imagesx( $small ), imagesy( $small ) );
+	for ( $i = 0; $i < 6; $i++ ) {
+		imagefilter( $small, IMG_FILTER_GAUSSIAN_BLUR );
+	}
+	// Upscale in steps (2x at a time, blurring each step) so the result is smooth rather than blocky.
+	while ( imagesx( $small ) < $w ) {
+		$nw   = min( $w, imagesx( $small ) * 2 );
+		$nh   = min( $h, imagesy( $small ) * 2 );
+		$next = imagecreatetruecolor( $nw, $nh );
+		imagecopyresampled( $next, $small, 0, 0, 0, 0, $nw, $nh, imagesx( $small ), imagesy( $small ) );
+		imagedestroy( $small );
+		for ( $i = 0; $i < 3; $i++ ) {
+			imagefilter( $next, IMG_FILTER_GAUSSIAN_BLUR );
+		}
+		$small = $next;
+	}
+	return $small;
+}
+function circle( $im, $cx, $cy, $d, string $hex, float $a = 1 ) {
+	imagefilledellipse( $im, (int) $cx, (int) $cy, (int) $d, (int) $d, rgba( $im, $hex, $a ) );
+}
+function stroke_rect( $im, $x, $y, $w, $h, string $hex, float $a = 1 ) {
+	imagerectangle( $im, (int) $x, (int) $y, (int) ( $x + $w ), (int) ( $y + $h ), rgba( $im, $hex, $a ) );
+}
+function check( $im, $x, $y, $s, string $hex ) {
+	imagesetthickness( $im, max( 2, (int) ( $s / 5 ) ) );
+	imageline( $im, (int) $x, (int) ( $y + $s * .5 ), (int) ( $x + $s * .35 ), (int) ( $y + $s * .85 ), rgba( $im, $hex ) );
+	imageline( $im, (int) ( $x + $s * .35 ), (int) ( $y + $s * .85 ), (int) ( $x + $s ), (int) ( $y + $s * .1 ), rgba( $im, $hex ) );
+	imagesetthickness( $im, 1 );
+}
+
 /* ---------- The set ---------- */
+ini_set( 'memory_limit', '-1' );
 // Unsplash photo ids (all hotel / resort / room photos).
 $P = [
 	'dinner'      => '1414235077428-338989a2e8c0',
@@ -308,61 +387,263 @@ $P = [
 $rooms = [ $P['bedtufted'], $P['elegantbed'], $P['classicroom'], $P['greybed'], $P['warmroom'], $P['suite'], $P['bedmirror'], $P['twinroom'] ];
 $room  = fn( $i ) => [ $rooms[ $i % 8 ], $rooms[ ( $i + 3 ) % 8 ], $rooms[ ( $i + 5 ) % 8 ] ];
 
-echo "photos:\n";
-plain_photo( $P['nightresort'], 'hero-bg', 1920, 1200 );
-plain_photo( $P['seaterrace'], 'cta-bg', 1920, 1100 );
-plain_photo( $P['bedtufted'], 'feature-1', 900, 630 );
-plain_photo( $P['lounge'], 'feature-2', 900, 630 );
-plain_photo( $P['cliffpool'], 'feature-3', 900, 630 );
-foreach ( [ 'bedmirror', 'lobby', 'loungers', 'dinner', 'suite', 'livingplant' ] as $i => $key ) {
-	plain_photo( $P[ $key ], 'booking-' . ( $i + 1 ), 800, 500 );
-}
-
-echo "homepage mock-ups:\n";
+// The 20 homepage designs: [ hero photo, title, eyebrow, variant, align ].
 $demos = [
-	// [ hero photo, title, eyebrow, variant, align ]
 	[ 'nightpool', 'Experience Luxury Living', 'Welcome to Aurelia', 'light', 'c' ],
-	[ 'classicroom', 'Classic Rooms Timeless Stay', 'Sidebar layout', 'sand', 'l' ],
-	[ 'deckpool', 'Wild Safari Resort & Lodge', 'Into the wild', 'dark', 'c' ],
-	[ 'villa', 'Modern Comfort Redefined', 'Stay modern', 'light', 'l' ],
-	[ 'greybed', 'Simply Beautiful Rooms', 'Simple & calm', 'light', 'c' ],
-	[ 'tropicpool', 'Glamping Under the Stars', 'Nature retreat', 'sand', 'c' ],
-	[ 'woodroom', 'Rooms Made For You', 'Room slider', 'light', 'c' ],
-	[ 'warmroom', 'Warm Nights Cosy Suites', 'Room slider', 'dark', 'l' ],
-	[ 'mountainbed', 'Wake Up To The Lake', 'Lake side', 'light', 'c' ],
-	[ 'loungers', 'Quiet Days By The Water', 'Lake side', 'sand', 'l' ],
-	[ 'livingroom', 'City Apartments Downtown', 'Urban living', 'light', 'l' ],
-	[ 'junglepool', 'Mountain Hotel & Spa', 'Fresh air', 'light', 'c' ],
+	[ 'classicroom', 'Where Every Stay Shines', 'Sidebar layout', 'dark', 'c' ],
+	[ 'deckpool', 'Wild Safari Resort Lodge', 'Into the wild', 'dark', 'c' ],
+	[ 'villa', 'Welcome To Aurelia Hotel', 'Stay modern', 'light', 'l' ],
+	[ 'greybed', 'Comfort Beyond Expectations', 'Simple & calm', 'sand', 'l' ],
+	[ 'tropicpool', 'Glamping Under the Stars', 'Nature retreat', 'light', 'c' ],
+	[ 'woodroom', 'Family Rooms Made For You', 'Room slider', 'light', 'l' ],
+	[ 'warmroom', 'Deluxe Room From $159', 'Room slider', 'dark', 'l' ],
+	[ 'mountainbed', 'Immerse Yourself In Nature', 'Lake side', 'light', 'l' ],
+	[ 'loungers', 'Unwind At The Lakeside', 'Lake side', 'light', 'c' ],
+	[ 'livingroom', 'Dream City Apartment', 'Urban living', 'sand', 'l' ],
+	[ 'junglepool', 'True Adventure Begins Here', 'Fresh air', 'dark', 'c' ],
 	[ 'loft', 'Ski Lodge Fireside Suites', 'Winter season', 'dark', 'c' ],
-	[ 'yellowchair', 'Less Is More', 'Minimal', 'light', 'l' ],
-	[ 'cabanas', 'Holidays Worth Remembering', 'Holiday', 'sand', 'c' ],
-	[ 'elegantbed', 'Elegance In Every Detail', 'Elegant', 'light', 'c' ],
+	[ 'yellowchair', 'Less Is More', 'Minimal', 'sand', 'l' ],
+	[ 'cabanas', 'Holiday Bliss Awaits You', 'Holiday', 'light', 'c' ],
+	[ 'elegantbed', 'Elegance In Every Detail', 'Elegant', 'dark', 'c' ],
 	[ 'sunsetpool', 'Bold Stays Big Views', 'Bold', 'dark', 'l' ],
 	[ 'poolumbrell', 'Sun Pool & Good Times', 'Bold', 'dark', 'c' ],
 	[ 'cubevilla', 'Design Villas By The Sea', 'Modern', 'light', 'l' ],
-	[ 'beachhut', 'Beach Resort Paradise', 'Island life', 'sand', 'c' ],
+	[ 'beachhut', 'Tropical Escape Paradise', 'Island life', 'sand', 'c' ],
 ];
-foreach ( $demos as $i => [ $hero, $title, $eyebrow, $variant, $align ] ) {
-	homepage( 'demo-' . ( $i + 1 ), $P[ $hero ], $room( $i ), $title, $eyebrow, $variant, $align );
-}
-// Hero side screenshots: two bigger homepage mock-ups.
-homepage( 'hero-shot-left', $P['infinity'], $room( 2 ), 'Experience Luxury Living', 'Welcome to Aurelia', 'light', 'c', 900, 1100 );
-homepage( 'hero-shot-right', $P['oceanview'], $room( 5 ), 'Beach Resort Paradise', 'Island life', 'dark', 'c', 900, 1100 );
+$mock = function ( int $i ) use ( $demos, $P, $room ) {
+	[ $hero, $title, $eyebrow, $variant, $align ] = $demos[ $i ];
+	return homepage( '', $P[ $hero ], $room( $i ), $title, $eyebrow, $variant, $align );
+};
 
-echo "inner page mock-ups:\n";
+echo "photos:\n";
+plain_photo( $P['elegantbed'], 'hero-bg', 1920, 1200, .45 );
+plain_photo( $P['glassroom'], 'cta-bg', 1920, 1200 );
+
+/* Hero side collages (like the original's two stacks of screenshots), 1532 x 1474 each, transparent background. */
+echo "hero collages:\n";
+foreach ( [ 'left' => [ 0, 1, 4, 10 ], 'right' => [ 19, 3, 14, 11 ] ] as $side => $set ) {
+	$W  = 1532;
+	$H  = 1474;
+	$im = imagecreatetruecolor( $W, $H );
+	imagealphablending( $im, false );
+	imagefill( $im, 0, 0, imagecolorallocatealpha( $im, 0, 0, 0, 127 ) );
+	imagesavealpha( $im, true );
+	imagealphablending( $im, true );
+	// [ x, y, w, h ] for the left stack; mirrored for the right one.
+	$boxes = [ [ -100, 60, 560, 300 ], [ -10, 420, 560, 430 ], [ -10, 880, 560, 594 ], [ 626, 1100, 640, 374 ] ];
+	foreach ( $boxes as $n => [ $x, $y, $w, $h ] ) {
+		if ( 'right' === $side ) {
+			$x = $W - $x - $w;
+		}
+		$src = $mock( $set[ $n ] );
+		place( $im, $src, $x, $y, $w, $h );
+		imagedestroy( $src );
+	}
+	imagepng( $im, "$OUT/hero-shot-$side.png", 6 );
+	imagedestroy( $im );
+	echo "  hero-shot-$side.png\n";
+}
+
+/* Demo previews: 4:3, a tinted backdrop with the desktop page on the left and the long page beside it. */
+echo "demo previews:\n";
+$tints = [ '#e9e4de', '#c9ae8f', '#c2a68a', '#dcd6cf', '#cdb497', '#ece7e1', '#c9ae8f', '#c4a888', '#d8d2ca', '#cbb193' ];
+foreach ( $demos as $i => $d ) {
+	$W  = 864;
+	$H  = 648;
+	$im = imagecreatetruecolor( $W, $H );
+	rect( $im, 0, 0, $W, $H, $tints[ $i % count( $tints ) ] );
+	$a = $mock( $i );
+	$b = $mock( ( $i + 7 ) % 20 );
+	if ( 0 === $i % 3 ) {          // desktop + long side column
+		place( $im, $a, 40, 40, 500, 640, 6, true );
+		place( $im, $b, 560, 0, 290, 680, 6, true );
+	} elseif ( 1 === $i % 3 ) {    // one wide desktop screen
+		place( $im, $a, 40, 50, 784, 640, 8, true );
+	} else {                       // desktop with a tall page overlapping on the right
+		place( $im, $a, 40, 40, 620, 640, 8, true );
+		place( $im, $b, 600, 70, 230, 600, 6, true );
+	}
+	imagedestroy( $a );
+	imagedestroy( $b );
+	save( $im, 'demo-' . ( $i + 1 ) );
+}
+
+/* Inner pages: 4:3 crops of the top of each page mock-up. */
+echo "inner page previews:\n";
 $inner = [
-	[ 'Rooms', 'woodroom2', $rooms, 'grid' ],
+	[ 'Our Rooms', 'woodroom2', $rooms, 'grid' ],
 	[ 'Room Single', 'suite', [ $P['suite'], $P['bathroom'], $P['lounge'] ], 'single' ],
 	[ 'Special Offers', 'infinity', [ $P['cabanas'], $P['elegantbed'], $P['dinner'] ], 'offers' ],
-	[ 'About', 'hotelsign', [ $P['whitehotel'], $P['lobby'], $P['restaurant'], $P['courtyard'] ], 'about' ],
+	[ 'About Us', 'hotelsign', [ $P['whitehotel'], $P['lobby'], $P['restaurant'], $P['courtyard'] ], 'about' ],
 	[ 'Facilities', 'indoorpool', [ $P['indoorpool'], $P['restaurant'], $P['bathroom'], $P['lounge'] ], 'about' ],
 	[ 'Gallery', 'palms', [ $P['palms'], $P['bedtufted'], $P['resortpool'], $P['dinner'], $P['beach'], $P['lobby'], $P['suite'], $P['tower'], $P['courtyard'] ], 'gallery' ],
-	[ 'Gallery Carousel', 'tower', [ $P['beach'], $P['resortpool'], $P['whitevilla'] ], 'carousel' ],
+	[ 'Gallery', 'tower', [ $P['beach'], $P['resortpool'], $P['whitevilla'] ], 'carousel' ],
 	[ 'News', 'restaurant', [ $P['mountainbed'], $P['bathroom'], $P['dinner'] ], 'list' ],
-	[ 'News Single', 'bathroom', [ $P['mountainbed'] ], 'article' ],
-	[ 'Contact', 'duskpool', [], 'contact' ],
+	[ 'Smart Hotel Stays', 'bathroom', [ $P['mountainbed'] ], 'article' ],
+	[ 'Contact Us', 'duskpool', [], 'contact' ],
 ];
 foreach ( $inner as $i => [ $title, $hero, $pics, $layout ] ) {
-	inner_page( 'inner-' . ( $i + 1 ), $title, $P[ $hero ], $pics, $layout );
+	$src = inner_page( '', $title, $P[ $hero ], $pics, $layout, 800, 1067 );
+	$im  = imagecreatetruecolor( 864, 648 );
+	imagecopyresampled( $im, $src, 0, 0, 0, 0, 864, 648, 800, 600 );
+	imagedestroy( $src );
+	save( $im, 'inner-' . ( $i + 1 ) );
+}
+
+/* Feature images (3:2): booking form, page builder, template collage. */
+echo "feature images:\n";
+$W = 1200;
+$H = 800;
+// 1. Booking form over a blurred room.
+$im = blurred( $P['classicroom'], $W, $H );
+rect( $im, 0, 0, $W, $H, '#000000', .25 );
+rect( $im, 210, 0, 780, $H, '#1c1b1a' );
+$S = $GLOBALS['SANS'];
+$F = $GLOBALS['SERIF'];
+text( $im, 'Reserve', 30, 270, 95, '#ffffff', $F );
+text( $im, 'From $150 /night', 20, 930, 95, '#ffffff', $S, 'r' );
+foreach ( [ [ 'Check In', 270, '2026-12-18' ], [ 'Check Out', 610, '2026-12-21' ] ] as [ $l, $x, $v ] ) {
+	text( $im, $l, 17, $x + 85, 165, '#ffffff', $S, 'c' );
+	stroke_rect( $im, $x, 180, 300, 58, '#ffffff', .6 );
+	text( $im, $v, 17, $x + 20, 218, '#ffffff', $S );
+}
+foreach ( [ [ 'Adult', 270, 300, 2 ], [ 'Children', 610, 300, 2 ], [ 'Rooms', 270, 455, 1 ], [ 'Extra Bed', 610, 455, 0 ] ] as [ $l, $x, $y, $v ] ) {
+	text( $im, $l, 18, $x + 150, $y, '#ffffff', $S, 'c' );
+	circle( $im, $x + 80, $y + 50, 46, '#ab8965' );
+	text( $im, '-', 22, $x + 80, $y + 59, '#ffffff', $S, 'c' );
+	text( $im, (string) $v, 22, $x + 150, $y + 59, '#ffffff', $S, 'c' );
+	circle( $im, $x + 220, $y + 50, 46, '#ab8965' );
+	text( $im, '+', 22, $x + 220, $y + 59, '#ffffff', $S, 'c' );
+}
+text( $im, 'Extra Services:', 28, 270, 640, '#ffffff', $F );
+foreach ( [ 'Breakfast for two', 'Airport transfer' ] as $n => $l ) {
+	rect( $im, 272, 672 + $n * 48, 16, 16, '#ffffff' );
+	text( $im, $l, 17, 302, 688 + $n * 48, '#ffffff', $S );
+	text( $im, [ '$18 / Night', '$40 / Trip' ][ $n ], 17, 930, 688 + $n * 48, '#ab8965', $S, 'r' );
+}
+save( $im, 'feature-1' );
+
+// 2. Page builder: an editor panel next to a live preview.
+$im = imagecreatetruecolor( $W, $H );
+rect( $im, 0, 0, $W, $H, '#55524e' );
+$prev = $mock( 15 );
+place( $im, $prev, 250, 90, 900, 560, 6 );
+imagedestroy( $prev );
+rect( $im, 50, 60, 320, 640, '#26282b' );
+rect( $im, 50, 60, 320, 46, '#1d1f21' );
+text( $im, 'Widgets', 15, 75, 90, '#ffffff', $S );
+$labels = [ 'Image Box', 'Icon Box', 'Image Carousel', 'Gallery', 'Icon List', 'Counter', 'Progress Bar', 'Testimonial', 'Tabs', 'Accordion', 'Toggle', 'Social Icons' ];
+foreach ( $labels as $n => $l ) {
+	$cx = 70 + ( $n % 2 ) * 150;
+	$cy = 125 + intdiv( $n, 2 ) * 95;
+	rect( $im, $cx, $cy, 130, 82, '#303236' );
+	rect( $im, $cx + 52, $cy + 16, 26, 22, '#9a9ca0' );
+	text( $im, $l, 11, $cx + 65, $cy + 64, '#c9cacc', $S, 'c' );
+}
+rect( $im, 380, 600, 560, 64, '#202124' );
+foreach ( range( 0, 5 ) as $n ) {
+	rect( $im, 410 + $n * 60, 622, 20, 20, '#9a9ca0' );
+}
+rect( $im, 800, 612, 120, 40, '#ab8965' );
+text( $im, 'Update', 15, 860, 638, '#ffffff', $S, 'c' );
+rect( $im, 930, 120, 120, 120, '#ab8965' );
+text( $im, '+', 70, 990, 210, '#ffffff', $S, 'c' );
+save( $im, 'feature-2' );
+
+// 3. Template collage on a warm backdrop.
+$im = imagecreatetruecolor( $W, $H );
+rect( $im, 0, 0, $W, $H, '#a78a6a' );
+$spots = [ [ -60, 180, 300, 560, 3 ], [ 170, 120, 300, 620, 8 ], [ 860, 120, 300, 620, 12 ], [ 1020, 200, 300, 560, 17 ], [ 380, 70, 440, 700, 10 ] ];
+foreach ( $spots as [ $x, $y, $w, $h, $d ] ) {
+	$src = $mock( $d );
+	place( $im, $src, $x, $y, $w, $h, 6, true );
+	imagedestroy( $src );
+}
+save( $im, 'feature-3' );
+
+/* Booking feature cards (3:2): photo or UI on the left, gold panel with title and checklist on the right. */
+echo "booking cards:\n";
+$cards = [
+	[ 'Room Management', 'photo', $P['bathroom'], [ 'Manage all rooms in one dashboard', 'Clear, well-grouped options', 'Room availability management' ], 'Deluxe Room', '2 Guests · 35 m² · King bed' ],
+	[ 'Room Reservation', 'cart', $P['suite'], [ 'Built-in booking form', 'Checkout & manage orders', 'Order with booking details', 'Discount coupons in WooCommerce' ], '', '' ],
+	[ 'Room Search & Filter', 'calendar', $P['greybed'], [ 'Search by check-in, check-out and guests', 'Three search form styles', 'Responsive, mobile-friendly design' ], '', '' ],
+	[ 'Extra Services', 'photo', $P['dinner'], [ 'Breakfast, spa and transfers', 'Per night, per person or per stay', 'Added to the booking total' ], '', '' ],
+	[ 'Room List', 'list', $P['warmroom'], [ 'Grid and list layouts', 'Prices, capacity and amenities', 'Sort by price or popularity' ], '', '' ],
+	[ 'Email Notification', 'mail', $P['lobby'], [ 'Confirmation for guests', 'New booking alert for the hotel', 'Editable email templates' ], '', '' ],
+];
+foreach ( $cards as $n => [ $title, $kind, $pic, $items, $over, $overSub ] ) {
+	$W  = 1104;
+	$H  = 736;
+	$im = imagecreatetruecolor( $W, $H );
+	rect( $im, 0, 0, $W, $H, '#9c7c5b' );
+	$half = 450;
+	switch ( $kind ) {
+		case 'cart':
+			rect( $im, 0, 0, $half, $H, '#ffffff' );
+			text( $im, 'PRODUCT', 12, 24, 40, '#181818', $S );
+			foreach ( [ [ 'Signature Suite', '$190.00', $P['suite'] ], [ 'Family Suite', '$150.00', $P['twinroom'] ] ] as $r => [ $nm, $pr, $ph ] ) {
+				$y = 80 + $r * 300;
+				cover( $im, photo( $ph ), 24, $y, 120, 90 );
+				text( $im, $nm, 16, 170, $y + 20, '#181818', $S );
+				text( $im, $pr, 16, 170, $y + 52, '#181818', $S );
+				lines( $im, 170, $y + 80, 230, 3, '#d7d2cb', 20, 6 );
+				stroke_rect( $im, 170, $y + 150, 90, 34, '#c9c4bc' );
+				text( $im, '1', 14, 215, $y + 173, '#181818', $S, 'c' );
+				text( $im, 'Remove item', 12, 290, $y + 173, '#c0392b', $S );
+			}
+			break;
+		case 'calendar':
+			cover( $im, photo( $pic ), 0, 0, $half, 230 );
+			rect( $im, 0, 230, $half, $H - 230, '#f6f3ee' );
+			text( $im, 'December 2026', 15, 30, 275, '#181818', $S );
+			foreach ( range( 0, 34 ) as $c ) {
+				$cx = 34 + ( $c % 7 ) * 56;
+				$cy = 300 + intdiv( $c, 7 ) * 50;
+				if ( 17 === $c || 18 === $c || 19 === $c ) {
+					rect( $im, $cx - 6, $cy - 4, 46, 38, '#ab8965' );
+				}
+				text( $im, (string) ( $c + 1 ), 13, $cx + 17, $cy + 22, in_array( $c, [ 17, 18, 19 ], true ) ? '#ffffff' : '#555555', $S, 'c' );
+			}
+			break;
+		case 'list':
+			rect( $im, 0, 0, $half, $H, '#ffffff' );
+			foreach ( range( 0, 2 ) as $r ) {
+				$y = 30 + $r * 235;
+				cover( $im, photo( $rooms[ $r + 2 ] ), 24, $y, 170, 200 );
+				text( $im, [ 'Deluxe Room', 'Junior Suite', 'Family Suite' ][ $r ], 17, 214, $y + 40, '#181818', $F );
+				lines( $im, 214, $y + 62, 200, 3, '#e0dbd3', 18, 6 );
+				text( $im, '$' . [ 180, 240, 320 ][ $r ] . ' / night', 14, 214, $y + 150, '#ab8965', $S );
+			}
+			break;
+		case 'mail':
+			rect( $im, 0, 0, $half, $H, '#efece7' );
+			rect( $im, 30, 40, $half - 60, $H - 80, '#ffffff' );
+			rect( $im, 30, 40, $half - 60, 90, '#181818' );
+			text( $im, 'AURELIA', 20, $half / 2, 95, '#ffffff', $F, 'c' );
+			text( $im, 'Booking confirmed', 20, 60, 180, '#181818', $F );
+			lines( $im, 60, 205, $half - 120, 4, '#e0dbd3', 20, 7 );
+			foreach ( [ 'Check-in', 'Check-out', 'Room', 'Total' ] as $r => $l ) {
+				text( $im, $l, 13, 60, 330 + $r * 42, '#7b7b7b', $S );
+				text( $im, [ 'Dec 18, 2026', 'Dec 21, 2026', 'Deluxe Room', '$540.00' ][ $r ], 13, $half - 60, 330 + $r * 42, '#181818', $S, 'r' );
+			}
+			rect( $im, 60, 540, 170, 46, '#ab8965' );
+			text( $im, 'VIEW BOOKING', 11, 145, 568, '#ffffff', $S, 'c' );
+			break;
+		default:
+			cover( $im, photo( $pic ), 0, 0, $half, $H );
+	}
+	$tx = $half + 50;
+	$ty = 'Room Management' === $title ? 70 : 250;
+	if ( $over ) {
+		text( $im, $over, 26, $tx, $ty, '#ffffff', $F );
+		text( $im, $overSub, 15, $tx, $ty + 40, '#f3e9dc', $S );
+		$ty += 210;
+	}
+	text( $im, $title, 26, $tx, $ty, '#ffffff', $F );
+	foreach ( $items as $r => $l ) {
+		check( $im, $tx, $ty + 30 + $r * 40, 15, '#ffffff' );
+		text( $im, $l, 15, $tx + 28, $ty + 45 + $r * 40, '#f6efe6', $S );
+	}
+	save( $im, 'booking-' . ( $n + 1 ) );
 }
 echo "done\n";
