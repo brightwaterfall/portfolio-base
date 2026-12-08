@@ -1,7 +1,7 @@
 # Silverlake Management Consulting: portfolio site (WordPress + Elementor)
 
 A concise one-page site built from `Silverlake.docx`: hero, About, the four practices (each with its three offerings),
-Our Approach, contact call to action and footer.
+contact call to action and footer.
 
 - Site: http://localhost/silverlake/
 - Admin: http://localhost/silverlake/wp-admin/ (login saved in `E:\xampp\silverlake-admin-login.txt`)
@@ -15,10 +15,19 @@ Our Approach, contact call to action and footer.
   (Image, Heading, Text Editor, Icon List, Icon Box, Button), so text, images and links are editable there.
 - **Theme** `wp-content/themes/silverlake` (child of Hello Elementor):
   - `style.css`: navy `#0D2236`, lake blue `#2B6E99` / `#8FB8D6`, silver `#C9D2DC`; DM Serif Display + Inter.
-    Elementor elements get the look through CSS classes (`sl-card`, `sl-principle`, ...) in Advanced > CSS Classes.
+    Elementor elements get the look through CSS classes (`sl-card`, `sl-notebook`, `sl-letter`, ...) in Advanced > CSS Classes.
   - `template-parts/header.php`, `footer.php`: logo, menu (Appearance > Menus > "Main"), footer columns.
   - Contact email, phone, location and header button: Appearance > Customize > Silverlake contact.
   - `assets/site.js`: sticky header, mobile menu, active menu link.
+
+## Object design
+
+Every element is drawn as the real object it stands for (CSS in `style.css`, small SVGs in the theme`s `assets/`):
+business cards and luggage tags (About), spiral notebook / certificate with seal /
+clipboard / manila dossier with paper clip and stamp (the four practices),
+and a letter in an envelope with stamp, postmark and wax seal (Contact).
+The object is chosen by the container CSS class (`sl-notebook`, `sl-diploma`, `sl-clipboard`, `sl-dossier`,,
+ `sl-envelope`, `sl-letter`); all text stays in normal Elementor widgets.
 
 ## Build scripts (this folder; Apache does not serve it)
 
