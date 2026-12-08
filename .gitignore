@@ -17,3 +17,5 @@
 
 # Downloaded photo cache (re-downloaded by make-images.php)
 /_build/images/src/
+config.bat
+node_modules
