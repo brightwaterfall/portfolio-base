@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 add_action( 'wp_enqueue_scripts', function () {
 	$dir = get_stylesheet_directory();
 	$v   = filemtime( "$dir/style.css" ) . '.' . filemtime( "$dir/assets/site.js" );
-	wp_enqueue_style( 'silverlake-fonts', 'https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600&display=swap', [], null );
+	wp_enqueue_style( 'silverlake-fonts', 'https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=DM+Serif+Display&family=Inter:wght@400;500;600&family=Share+Tech+Mono&display=swap', [], null );
 	wp_enqueue_style( 'silverlake', get_stylesheet_uri(), [ 'hello-elementor' ], $v );
 	wp_enqueue_script( 'silverlake', get_stylesheet_directory_uri() . '/assets/site.js', [], $v, [ 'in_footer' => true, 'strategy' => 'defer' ] );
 	wp_dequeue_style( 'hello-elementor-header-footer' );
@@ -59,6 +59,6 @@ function sl_menu( $fallback_class = '' ) {
 	if ( has_nav_menu( 'menu-1' ) ) {
 		wp_nav_menu( [ 'theme_location' => 'menu-1', 'container' => false, 'depth' => 1, 'fallback_cb' => false ] );
 	} else {
-		echo '<ul><li><a href="#about">About</a></li><li><a href="#services">Services</a></li><li><a href="#approach">Approach</a></li><li><a href="#contact">Contact</a></li></ul>';
+		echo '<ul><li><a href="#about">About</a></li><li><a href="#services">Services</a></li><li><a href="#contact">Contact</a></li></ul>';
 	}
 }

@@ -88,8 +88,8 @@ $hero = sl_con(
 		'flex_align_items'     => 'flex-start',
 		'min_height'           => [ 'unit' => 'vh', 'size' => 92, 'sizes' => [] ],
 		'min_height_mobile'    => [ 'unit' => 'vh', 'size' => 88, 'sizes' => [] ],
-		'padding'              => sl_box( 160, 24, 120, 24 ),
-		'padding_mobile'       => sl_box( 130, 20, 80, 20 ),
+		'padding'              => sl_box( 170, 24, 130, 24 ),
+		'padding_mobile'       => sl_box( 130, 20, 90, 20 ),
 		'css_classes'          => 'sl-hero sl-dark',
 		'_element_id'          => 'home',
 		'html_tag'             => 'section',
@@ -117,42 +117,52 @@ $hero = sl_con(
 			'fadeInUp',
 			150
 		),
-		sl_t( '<p><span>Business Consulting</span><span>Educational Consulting</span><span>Training Consulting</span><span>Malaysia Policy Insights</span></p>', 'sl-pillars' ),
 	],
 	false
 );
 
-// About
+// About: photo with a stack of business cards; the clients as luggage tags.
+$tag = fn( $icon, $text ) => sl_w( 'icon-box', [
+	'selected_icon' => [ 'value' => $icon, 'library' => 'fa-solid' ],
+	'title_text'    => $text,
+	'description_text' => '',
+	'title_size'    => 'div',
+	'position'      => 'left',
+], 'sl-luggage' );
 $about = $section( 'about', 'sl-about', [
 	sl_grid( 2, [
 		sl_anim( sl_stack( [
 			sl_image( sl_media( 'about', 'Silverlake advisory team at work' ), 'sl-about-img' ),
-			sl_t( '<p><strong>Southeast Asian hub</strong><span>Bridging global best practice with grounded regional execution</span></p>', 'sl-about-badge' ),
+			sl_t( '<p class="sl-bc-name">Silverlake</p><p class="sl-bc-sub">Management Consulting</p><p class="sl-bc-meta"><span>Southeast Asian hub</span><span>Global reach</span></p>', 'sl-bizcard' ),
 		], 'sl-about-media', 0 ), 'fadeInLeft' ),
 		sl_stagger( sl_stack( [
 			sl_eyebrow( 'About Us', 'left' ),
 			sl_h( 'An international advisory firm with a Malaysian home base' ),
 			sl_t( '<p>Silverlake Management Consulting specialises in business consulting, educational development, workforce training, and Malaysian policy intelligence. We work across borders with corporations, higher education institutions, and public-sector stakeholders to solve complex strategic challenges and build enduring organisational capability.</p><p>We combine analytical rigour with collaborative delivery to achieve measurable impact worldwide.</p>' ),
-			sl_list( [ 'Enterprises &amp; investors', 'Higher education institutions', 'Public-sector &amp; international organisations' ], 'sl-audience', 'fas fa-check' ),
+			sl_row( [
+				$tag( 'fas fa-briefcase', 'Enterprises &amp; investors' ),
+				$tag( 'fas fa-graduation-cap', 'Higher education' ),
+				$tag( 'fas fa-landmark', 'Public sector' ),
+			], 'sl-tags', 18, [ 'margin' => sl_box( 10, 0, 0, 0 ) ] ),
 		], 'sl-about-text', 18 ), 'fadeInUp', 110 ),
-	], 'sl-about-grid', 72, 1, 1, [ 'grid_columns_grid' => sl_cols( '0.9fr 1.1fr' ), 'grid_gaps_tablet' => sl_gap( 48 ) ] + [ 'flex_align_items' => 'center' ] ),
+	], 'sl-about-grid', 80, 1, 1, [ 'grid_columns_grid' => sl_cols( '0.9fr 1.1fr' ), 'grid_gaps_tablet' => sl_gap( 56 ) ] ),
 ] );
 
-// Services: the four practices, each with its three offerings (titles only in this concise version).
+// Services: each practice is drawn as an object: notebook, certificate, clipboard, policy dossier.
 $services = [
-	[ 'service-business', '01', 'Business Consulting', 'Guiding enterprises, investors and institutions through growth, operational transformation and cross-border expansion.',
+	[ 'sl-notebook', sl_box( 18, 18, 0, 58 ), sl_box( 14, 14, 0, 46 ), 'service-business', '01', 'Business Consulting', 'Guiding enterprises, investors and institutions through growth, operational transformation and cross-border expansion.',
 		[ 'Corporate Strategy &amp; Cross-Border Expansion', 'Organisational Design &amp; Governance', 'Strategic Partnership Structuring' ] ],
-	[ 'service-education', '02', 'Educational Consulting', 'Helping universities and education providers elevate quality, expand global reach and build pathways for learner success.',
+	[ 'sl-diploma', sl_box( 22 ), sl_box( 16 ), 'service-education', '02', 'Educational Consulting', 'Helping universities and education providers elevate quality, expand global reach and build pathways for learner success.',
 		[ 'Institutional Development &amp; Quality Readiness', 'Cross-Border Academic Partnerships', 'Global Student Pathway Advisory' ] ],
-	[ 'service-training', '03', 'Training Consulting', 'Designing and scaling targeted training that strengthens leadership and workforce readiness across global teams.',
+	[ 'sl-clipboard', sl_box( 54, 16, 16, 16 ), sl_box( 50, 12, 12, 12 ), 'service-training', '03', 'Training Consulting', 'Designing and scaling targeted training that strengthens leadership and workforce readiness across global teams.',
 		[ 'Training Needs Analysis &amp; Capability Frameworks', 'Educator &amp; Professional Development Programmes', 'Programme Localisation &amp; Delivery' ] ],
-	[ 'service-policy', '04', 'Malaysia Policy Insights &amp; Regulatory Advisory', 'Evidence-based policy intelligence that helps global clients anticipate regulatory shifts and align with national priorities.',
+	[ 'sl-dossier', sl_box( 16 ), sl_box( 12 ), 'service-policy', '04', 'Malaysia Policy Insights &amp; Regulatory Advisory', 'Evidence-based policy intelligence that helps global clients anticipate regulatory shifts and align with national priorities.',
 		[ 'Regulatory &amp; Policy Monitoring <em>(NIMP 2030, MADANI Economy)</em>', 'Stakeholder &amp; Institutional Navigation <em>(MITI, MIDA, MOHE, MQA)</em>', 'Compliance &amp; Strategic Impact Assessments' ] ],
 ];
 $cards = [];
-foreach ( $services as [ $img, $num, $title, $intro, $items ] ) {
+foreach ( $services as [ $object, $pad, $pad_m, $img, $num, $title, $intro, $items ] ) {
 	$cards[] = sl_con(
-		[ 'flex_direction' => 'column', 'flex_gap' => sl_gap( 0 ), 'css_classes' => 'sl-card' ],
+		[ 'flex_direction' => 'column', 'flex_gap' => sl_gap( 0 ), 'padding' => $pad, 'padding_mobile' => $pad_m, 'css_classes' => "sl-card $object" ],
 		[
 			sl_image( sl_media( $img, wp_strip_all_tags( html_entity_decode( $title ) ) ), 'sl-card-img' ),
 			sl_stack( [
@@ -160,58 +170,43 @@ foreach ( $services as [ $img, $num, $title, $intro, $items ] ) {
 				sl_h( $title, 'h3' ),
 				sl_t( "<p>$intro</p>" ),
 				sl_list( $items, 'sl-card-list', 'fas fa-arrow-right' ),
-			], 'sl-card-body', 14, [ 'padding' => sl_box( 32, 32, 36, 32 ), 'padding_mobile' => sl_box( 26, 22, 28, 22 ) ] ),
+			], 'sl-card-body', 14, [ 'padding' => sl_box( 30, 30, 34, 30 ), 'padding_mobile' => sl_box( 24, 20, 26, 20 ) ] ),
 		]
 	);
 }
 $services_section = $section( 'services', 'sl-services', [
 	$head( 'What We Do', 'Four practices, one integrated partner', 'Practical, commercially grounded advice for an interconnected global economy.' ),
-	sl_stagger( sl_grid( 2, $cards, 'sl-cards', 28, 2, 1 ), 'fadeInUp', 120, 0, 2 ),
+	sl_stagger( sl_grid( 2, $cards, 'sl-cards', 48, 2, 1, [ 'grid_gaps_mobile' => sl_gap( 40 ) ] ), 'fadeInUp', 120, 0, 2 ),
 ] );
 
-// Approach: a slim dark band with how Silverlake works (from the About text).
-$principle = fn( $icon, $title, $text ) => sl_w( 'icon-box', [
-	'selected_icon'    => [ 'value' => $icon, 'library' => 'fa-solid' ],
-	'title_text'       => $title,
-	'description_text' => $text,
-	'title_size'       => 'h4',
-	'position'         => 'top',
-	'text_align'       => 'left',
-], 'sl-principle' );
-$approach = $section( 'approach', 'sl-approach sl-dark', [
-	$head( 'Our Approach', 'Global perspective, grounded execution' ),
-	sl_stagger( sl_grid( 4, [
-		$principle( 'fas fa-globe-asia', 'Global reach', 'Best practices from around the world, applied to your market.' ),
-		$principle( 'fas fa-map-marker-alt', 'Regional depth', 'A strategic Southeast Asian hub with on-the-ground insight.' ),
-		$principle( 'fas fa-chart-line', 'Analytical rigour', 'Evidence-based recommendations you can act on with confidence.' ),
-		$principle( 'fas fa-handshake', 'Collaborative delivery', 'We work alongside your teams to build lasting capability.' ),
-	], 'sl-principles', 28, 2, 1 ), 'fadeInUp', 110 ),
-], [ 'background_background' => 'classic', 'background_color' => '#0D2236' ] );
-
-// Contact call to action.
+// Contact: a letter in an open envelope, with a stamp, a postmark and a wax seal.
 $cta = sl_con(
 	[
 		'content_width'        => 'boxed',
-		'boxed_width'          => sl_px( 900 ),
+		'boxed_width'          => sl_px( 860 ),
 		'flex_direction'       => 'column',
-		'flex_align_items'     => 'center',
-		'flex_gap'             => sl_gap( 22 ),
-		'padding'              => sl_box( 120, 24 ),
-		'padding_mobile'       => sl_box( 84, 20 ),
+		'flex_align_items'     => 'stretch',
+		'padding'              => sl_box( 110, 24 ),
+		'padding_mobile'       => sl_box( 80, 14 ),
 		'css_classes'          => 'sl-cta sl-dark',
 		'_element_id'          => 'contact',
 		'html_tag'             => 'section',
-	] + sl_bg( sl_media( 'cta', 'Kuala Lumpur at night' ), .8, '#0D2236' ),
-	array_map( fn( $el ) => sl_anim( $el, 'fadeInUp' ), [
-		sl_eyebrow( "Let's Talk" ),
-		sl_h( 'Ready to take your next strategic step?', 'h2', '', [ 'align' => 'center' ] ),
-		sl_t( '<p>Whether you are expanding into Southeast Asia, strengthening an institution or building workforce capability, we would be glad to help.</p>', 'sl-cta-text' ),
-		sl_btn( 'Start a Conversation', $contact, 'sl-btn-primary', 'center' ),
-	] ),
+	] + sl_bg( sl_media( 'cta', 'Kuala Lumpur at night' ), .82, '#0D2236' ),
+	[
+		sl_anim( sl_con( [ 'flex_direction' => 'column', 'flex_gap' => sl_gap( 0 ), 'css_classes' => 'sl-envelope' ], [
+			sl_con( [ 'flex_direction' => 'column', 'flex_align_items' => 'center', 'flex_gap' => sl_gap( 18 ), 'padding' => sl_box( 64, 56, 170, 56 ), 'padding_mobile' => sl_box( 96, 22, 150, 22 ), 'css_classes' => 'sl-letter' ], [
+				sl_eyebrow( "Let's Talk" ),
+				sl_h( 'Ready to take your next strategic step?', 'h2', '', [ 'align' => 'center' ] ),
+				sl_t( '<p>Whether you are expanding into Southeast Asia, strengthening an institution or building workforce capability, we would be glad to help.</p>', 'sl-cta-text' ),
+				sl_btn( 'Start a Conversation', $contact, 'sl-btn-primary', 'center' ),
+			] ),
+			sl_w( 'html', [ 'html' => '<span class="sl-seal" aria-hidden="true">S</span>' ], 'sl-seal-wrap' ),
+		] ), 'fadeInUp' ),
+	],
 	false
 );
 
-$data = [ $hero, $about, $services_section, $approach, $cta ];
+$data = [ $hero, $about, $services_section, $cta ];
 $home = sl_save_page( 'home', 'Home', $data );
 echo "page: home ($home)\n";
 
@@ -224,7 +219,7 @@ $menu_id   = $menu ? $menu->term_id : wp_create_nav_menu( $menu_name );
 foreach ( wp_get_nav_menu_items( $menu_id ) ?: [] as $item ) {
 	wp_delete_post( $item->ID, true );
 }
-foreach ( [ 'About' => '#about', 'Services' => '#services', 'Approach' => '#approach', 'Contact' => '#contact' ] as $title => $url ) {
+foreach ( [ 'About' => '#about', 'Services' => '#services', 'Contact' => '#contact' ] as $title => $url ) {
 	wp_update_nav_menu_item( $menu_id, 0, [ 'menu-item-title' => $title, 'menu-item-url' => $url, 'menu-item-status' => 'publish', 'menu-item-type' => 'custom' ] );
 }
 $locations           = get_theme_mod( 'nav_menu_locations', [] );
